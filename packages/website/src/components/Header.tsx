@@ -1,11 +1,13 @@
-import { Code, Download, Monitor, Moon, Sun } from '@lucide/solid';
+import Download from '@lucide/solid/icons/download';
+import Monitor from '@lucide/solid/icons/monitor';
+import Moon from '@lucide/solid/icons/moon';
+import Sun from '@lucide/solid/icons/sun';
 import { For, Match, Switch } from 'solid-js';
 import { LOCALES, useLocale } from '../i18n/context';
-import { createScrollProgress, createSectionSpy } from '../motion';
+import { createScrollProgress } from '../motion';
 import { createTheme } from '../theme';
 import ContactLinks from './ContactLinks';
-
-const NAV = ['platforms', 'install'] as const;
+import Tooltip from './Tooltip';
 
 const LOCALE_SHORT: Record<(typeof LOCALES)[number], string> = {
   'zh-CN': '中',
@@ -18,60 +20,43 @@ export default function Header(props: {
 }) {
   const { d, f, locale, setLocale } = useLocale();
   const progress = createScrollProgress();
-  const active = createSectionSpy([...NAV]);
   const theme = createTheme();
 
   return (
     <header
       class={[
-        'sticky top-0 z-30 border-b border-line/70 bg-ink/85 backdrop-blur transition-shadow duration-300',
-        {
-          'shadow-[0_10px_30px_-24px_rgba(0,0,0,0.55)]': progress() > 0,
-        },
+        'fixed inset-x-0 top-0 z-30 transition-[background-color,border-color,box-shadow] duration-200',
+        progress() > 0.01
+          ? 'border-b border-line/80 bg-ink/85 shadow-[0_10px_30px_-24px_rgba(0,0,0,0.45)] backdrop-blur-md'
+          : 'border-b border-transparent bg-transparent',
       ]}
     >
-      <div class="mx-auto flex w-full max-w-6xl items-center gap-4 px-5 py-3 sm:px-8 sm:py-3.5">
-        <a href="#top" class="flex items-center gap-2.5">
+      <div class="mx-auto flex w-full max-w-6xl items-center gap-2 px-4 py-3 sm:gap-3 sm:px-8 sm:py-3.5">
+        <a href="#top" class="flex shrink-0 items-center gap-2 sm:gap-2.5">
           <img
             src="/logo.svg"
             alt=""
-            width={30}
-            height={30}
-            class="rounded-[7px] transition-transform duration-300 hover:rotate-[-8deg]"
+            width={28}
+            height={28}
+            class="h-7 w-7 rounded-[7px] transition-transform duration-200 hover:rotate-[-8deg]"
           />
-          <span class="font-mono text-sm tracking-tight text-txt">
+          <span class="font-mono text-sm font-semibold tracking-tight text-txt sm:text-base">
             text-to-design
           </span>
         </a>
 
-        <nav
-          aria-label={d().header.navAria}
-          class="ml-auto hidden items-center gap-1 lg:flex"
-        >
-          <For each={NAV}>
-            {(id) => (
-              <a
-                href={`#${id}`}
-                aria-current={active() === id ? 'true' : undefined}
-                class={
-                  'rounded-md px-2.5 py-1.5 text-sm transition ' +
-                  (active() === id ? 'text-brand' : 'text-mute hover:text-txt')
-                }
-              >
-                {d().header.nav[id]}
-              </a>
-            )}
-          </For>
-        </nav>
+        <div class="ml-auto flex shrink-0 items-center gap-1 sm:gap-1.5">
+          <ContactLinks class="hidden md:flex" popoverSide="bottom" />
 
-        <div class="ml-auto flex items-center gap-2 lg:ml-1">
-          <ContactLinks />
+          <span
+            aria-hidden="true"
+            class="mx-1 hidden h-4 w-px bg-line/80 md:inline-block"
+          />
 
-          {/* a11y: 语言二选一不是页内 tab */}
           <div
             role="group"
             aria-label={d().header.langAria}
-            class="flex items-center rounded-md border border-line bg-panel p-0.5"
+            class="flex items-center rounded-lg bg-raise/70 p-0.5"
           >
             <For each={LOCALES}>
               {(code) => (
@@ -80,9 +65,9 @@ export default function Header(props: {
                   onClick={() => setLocale(code)}
                   aria-pressed={locale() === code ? 'true' : 'false'}
                   class={
-                    'rounded px-1.5 py-1 font-mono text-[11px] transition ' +
+                    'rounded-md px-2 py-1 text-[13px] transition-colors duration-150 ' +
                     (locale() === code
-                      ? 'bg-brand/15 text-brand'
+                      ? 'bg-panel font-medium text-txt shadow-xs'
                       : 'text-mute hover:text-txt')
                   }
                 >
@@ -92,56 +77,46 @@ export default function Header(props: {
             </For>
           </div>
 
-          <button
-            type="button"
-            onClick={theme.cycle}
-            title={f(d().header.themeTitle, {
+          <Tooltip
+            tip={f(d().header.themeTitle, {
               mode: d().header.theme[theme.mode()],
             })}
-            aria-label={f(d().header.themeAria, {
-              mode: d().header.theme[theme.mode()],
-            })}
-            class="inline-flex h-8 w-8 items-center justify-center rounded-md border border-line bg-panel text-mute transition hover:border-brand/40 hover:text-txt"
+            position="bottom"
           >
-            <Switch>
-              <Match when={theme.mode() === 'system'}>
-                <Monitor size={15} aria-hidden="true" />
-              </Match>
-              <Match when={theme.mode() === 'light'}>
-                <Sun size={15} aria-hidden="true" />
-              </Match>
-              <Match when={theme.mode() === 'dark'}>
-                <Moon size={15} aria-hidden="true" />
-              </Match>
-            </Switch>
-          </button>
+            <button
+              type="button"
+              onClick={theme.cycle}
+              aria-label={f(d().header.themeAria, {
+                mode: d().header.theme[theme.mode()],
+              })}
+              class="inline-flex h-8 w-8 items-center justify-center rounded-lg text-mute transition-colors duration-150 hover:bg-raise hover:text-txt active:scale-95"
+            >
+              <Switch>
+                <Match when={theme.mode() === 'system'}>
+                  <Monitor size={15} aria-hidden="true" />
+                </Match>
+                <Match when={theme.mode() === 'light'}>
+                  <Sun size={15} aria-hidden="true" />
+                </Match>
+                <Match when={theme.mode() === 'dark'}>
+                  <Moon size={15} aria-hidden="true" />
+                </Match>
+              </Switch>
+            </button>
+          </Tooltip>
 
-          <a
-            href={props.repoUrl}
-            rel="noreferrer"
-            target="_blank"
-            class="hidden items-center gap-1.5 rounded-md border border-line bg-panel px-3 py-1.5 text-sm text-mute transition hover:text-txt sm:inline-flex"
-          >
-            <Code size={15} aria-hidden="true" />
-            {d().header.repo}
-          </a>
           <a
             href={props.releasesUrl}
             rel="noreferrer"
             target="_blank"
-            class="inline-flex items-center gap-1.5 rounded-md bg-brand px-3.5 py-1.5 text-sm font-medium text-ink transition hover:brightness-110"
+            aria-label={d().header.download}
+            class="btn-primary ml-0.5 h-8 px-2.5 text-[13px] sm:ml-1 sm:px-3.5"
           >
-            <Download size={15} aria-hidden="true" />
-            {d().header.download}
+            <Download size={14} aria-hidden="true" />
+            <span class="hidden sm:inline">{d().header.download}</span>
           </a>
         </div>
       </div>
-
-      <div
-        aria-hidden="true"
-        class="h-px origin-left bg-brand/70"
-        style={{ transform: `scaleX(${progress()})` }}
-      />
     </header>
   );
 }

@@ -16,19 +16,18 @@ export default function Section(props: ParentProps<Props>) {
     <section
       id={props.id}
       class={
-        'scroll-mt-24 border-t border-line/70 py-20 sm:py-24 ' +
+        'scroll-mt-24 border-t border-line/70 py-14 sm:py-24 ' +
         (props.class ?? '')
       }
     >
-      <div class="mx-auto w-full max-w-6xl px-5 sm:px-8">
+      <div class="mx-auto w-full max-w-6xl px-4 sm:px-8">
         <div class="flex flex-wrap items-end justify-between gap-4">
           <div data-reveal="up" class="max-w-2xl">
-            <p class="mono-label">{props.index}</p>
-            <h2 class="mt-3 text-2xl font-semibold tracking-tight sm:text-3xl">
+            <h2 class="text-2xl font-semibold tracking-tight sm:text-3xl">
               {props.title}
             </h2>
             <Show when={props.lead}>
-              <p class="mt-3 text-[15px] leading-relaxed text-mute">
+              <p class="mt-3 text-base leading-relaxed text-mute">
                 {props.lead}
               </p>
             </Show>

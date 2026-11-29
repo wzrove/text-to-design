@@ -118,3 +118,12 @@ export function onFirstVisible(el: Element, run: () => void) {
 export function revealDelay(index: number, step = 70): JSX.CSSProperties {
   return { '--reveal-delay': `${index * step}ms` };
 }
+
+/** 卡片鼠标跟随高光坐标，写入 --mx / --my 供 .tech-card 径向渐变读取 */
+export function trackSpotlight(
+  e: PointerEvent & { currentTarget: HTMLElement },
+) {
+  const rect = e.currentTarget.getBoundingClientRect();
+  e.currentTarget.style.setProperty('--mx', `${e.clientX - rect.left}px`);
+  e.currentTarget.style.setProperty('--my', `${e.clientY - rect.top}px`);
+}

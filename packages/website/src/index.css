@@ -1,16 +1,35 @@
 @import "tailwindcss";
 
 @theme {
-  /* 配色承自 packages/ui(COLORS.md 口径):brand = 动作色,coral = 仅品牌图形 */
+  /* 与 packages/ui (COLORS.md) 保持同一套中性色阶 + 语义色 + 节点类型色板 */
+  --color-ink: #161a20;
+  --color-panel: #1c2127;
+  --color-raise: #22272e;
+  --color-line: #343b44;
+  --color-txt: #e5e7eb;
+  --color-body: #d6dbe2;
+  --color-mute: #8b949e;
+
+  --color-primary: #e5e7eb;
+  --color-primary-content: #16181c;
+
+  --color-success: #34c467;
+  --color-info: #5aa9f7;
+  --color-warning: #f59e0b;
+  --color-error: #f87171;
+
+  /* 品牌绿与珊瑚红仅作微弱图形/选中点缀，不做大面积荧光底 */
   --color-brand: #8ad654;
   --color-coral: #f76868;
-  --color-ink: #0a0d12;
-  --color-panel: #10151c;
-  --color-raise: #161d26;
-  --color-line: #232c38;
-  --color-txt: #e6ebf2;
-  --color-mute: #8b97a8;
-  --color-code: #a8d8ff;
+  --color-code: #5aa9f7;
+
+  /* 节点类型分类色板（与 packages/ui/src/index.css 一致） */
+  --color-dot-frame: #0ea5e9;
+  --color-dot-rectangle: #6366f1;
+  --color-dot-ellipse: #14b8a6;
+  --color-dot-vector: #a855f7;
+  --color-dot-text: #22c55e;
+  --color-dot-component: #ec4899;
 
   --font-mono:
     ui-monospace, "SF Mono", "JetBrains Mono", Menlo, Consolas,
@@ -20,29 +39,38 @@
 }
 
 @layer base {
-  /* 卡片投影按主题走:暗色靠黑压深,亮色换成低透明冷灰,避免糊成一块 */
   :root {
     --shadow-panel:
-      0 0 0 1px rgba(255, 255, 255, 0.02), 0 24px 60px -24px rgba(0, 0, 0, 0.8);
+      0 0 0 1px rgba(255, 255, 255, 0.04), 0 28px 64px -24px rgba(0, 0, 0, 0.75);
+    --shadow-card:
+      0 0 0 1px rgba(255, 255, 255, 0.02), 0 14px 36px -22px rgba(0, 0, 0, 0.6);
   }
 
   :root[data-theme="light"] {
-    --shadow-panel:
-      0 0 0 1px rgba(15, 23, 42, 0.06), 0 24px 60px -28px rgba(15, 23, 42, 0.28);
-  }
+    --color-ink: #f6f7f8;
+    --color-panel: #ffffff;
+    --color-raise: #f0f2f5;
+    --color-line: #e6e8eb;
+    --color-txt: #26262b;
+    --color-body: #333333;
+    --color-mute: #64707d;
 
-  /* 亮色:只换底层变量,Tailwind 工具类读的是 var(--color-*),一处覆盖全局生效
-     品牌绿压深,保证白底上的文字与按钮文字都够 4.5:1 */
-  :root[data-theme="light"] {
+    --color-primary: #26262b;
+    --color-primary-content: #ffffff;
+
+    --color-success: #15803d;
+    --color-info: #2563eb;
+    --color-warning: #b45309;
+    --color-error: #d02626;
+
     --color-brand: #3f7a16;
     --color-coral: #d24747;
-    --color-ink: #f5f7fb;
-    --color-panel: #ffffff;
-    --color-raise: #eef2f7;
-    --color-line: #d9e0ea;
-    --color-txt: #111823;
-    --color-mute: #586675;
-    --color-code: #0b5fa5;
+    --color-code: #2563eb;
+
+    --shadow-panel:
+      0 0 0 1px rgba(15, 23, 42, 0.06), 0 24px 60px -28px rgba(15, 23, 42, 0.18);
+    --shadow-card:
+      0 0 0 1px rgba(15, 23, 42, 0.04), 0 12px 28px -20px rgba(15, 23, 42, 0.14);
   }
 
   html {
@@ -59,12 +87,18 @@
   }
 
   :focus-visible {
-    outline: 2px solid var(--color-brand);
+    outline: 2px solid var(--color-info);
     outline-offset: 3px;
   }
 
+  button:not(:disabled),
+  [role="button"]:not([aria-disabled="true"]),
+  summary {
+    cursor: pointer;
+  }
+
   ::selection {
-    background-color: color-mix(in oklab, var(--color-brand) 35%, transparent);
+    background-color: color-mix(in oklab, var(--color-info) 26%, transparent);
   }
 }
 
@@ -72,22 +106,29 @@
   background-image:
     linear-gradient(
       to right,
-      color-mix(in oklab, var(--color-line) 55%, transparent) 1px,
+      color-mix(in oklab, var(--color-line) 50%, transparent) 1px,
       transparent 1px
     ),
     linear-gradient(
       to bottom,
-      color-mix(in oklab, var(--color-line) 55%, transparent) 1px,
+      color-mix(in oklab, var(--color-line) 50%, transparent) 1px,
       transparent 1px
     );
-  /* 单值 background-size 会让第二层高度塌成 auto,只剩一个方向有线 */
-  background-size: var(--grid-size, 56px) var(--grid-size, 56px);
+  background-size: var(--grid-size, 48px) var(--grid-size, 48px);
+}
+
+@utility dot-grid-bg {
+  background-image: radial-gradient(
+    color-mix(in oklab, var(--color-line) 85%, transparent) 1px,
+    transparent 1px
+  );
+  background-size: 16px 16px;
 }
 
 @utility mono-label {
   font-family: var(--font-mono);
-  font-size: 0.75rem;
-  letter-spacing: 0.18em;
+  font-size: 0.72rem;
+  letter-spacing: 0.16em;
   text-transform: uppercase;
   color: var(--color-mute);
 }
@@ -96,7 +137,7 @@
   background-image: linear-gradient(
     90deg,
     transparent,
-    color-mix(in oklab, var(--color-brand) 26%, transparent),
+    color-mix(in oklab, var(--color-info) 22%, transparent),
     transparent
   );
 }
@@ -104,10 +145,12 @@
 @keyframes rise {
   from {
     opacity: 0;
-    transform: translate3d(0, 22px, 0);
+    filter: blur(5px);
+    transform: translate3d(0, 20px, 0);
   }
   to {
     opacity: 1;
+    filter: blur(0);
     transform: none;
   }
 }
@@ -124,7 +167,7 @@
 @keyframes slide-left {
   from {
     opacity: 0;
-    transform: translate3d(-28px, 0, 0);
+    transform: translate3d(-24px, 0, 0);
   }
   to {
     opacity: 1;
@@ -135,7 +178,7 @@
 @keyframes slide-right {
   from {
     opacity: 0;
-    transform: translate3d(28px, 0, 0);
+    transform: translate3d(24px, 0, 0);
   }
   to {
     opacity: 1;
@@ -146,18 +189,50 @@
 @keyframes pop-in {
   from {
     opacity: 0;
-    transform: scale(0.96) translate3d(0, 14px, 0);
+    filter: blur(4px);
+    transform: scale(0.96) translate3d(0, 16px, 0);
   }
   to {
     opacity: 1;
+    filter: blur(0);
     transform: none;
+  }
+}
+
+@keyframes beam-x {
+  0% {
+    transform: translateX(-100%);
+    opacity: 0;
+  }
+  15%,
+  85% {
+    opacity: 1;
+  }
+  100% {
+    transform: translateX(420%);
+    opacity: 0;
+  }
+}
+
+@keyframes pulse-dot {
+  0% {
+    transform: translateX(-6px);
+    opacity: 0;
+  }
+  20%,
+  80% {
+    opacity: 1;
+  }
+  100% {
+    transform: translateX(26px);
+    opacity: 0;
   }
 }
 
 @keyframes panel-in {
   from {
     opacity: 0;
-    transform: translate3d(0, 12px, 0);
+    transform: translate3d(0, 10px, 0);
   }
   to {
     opacity: 1;
@@ -171,27 +246,16 @@
     transform: translate3d(-50%, 0, 0) scale(1);
   }
   50% {
-    transform: translate3d(-50%, -24px, 0) scale(1.08);
+    transform: translate3d(-50%, -20px, 0) scale(1.06);
   }
 }
 
 @keyframes grid-pan {
   to {
-    background-position: var(--grid-size, 56px) var(--grid-size, 56px);
+    background-position: var(--grid-size, 48px) var(--grid-size, 48px);
   }
 }
 
-/* 宽度是容器的 1/4,故 -100% → 400% 正好扫满一程 */
-@keyframes sweep {
-  from {
-    transform: translateX(-100%);
-  }
-  to {
-    transform: translateX(400%);
-  }
-}
-
-/* 画布选中框的蚂蚁线:四条边各一层虚线渐变,整体位移一个虚线周期 */
 @keyframes ants {
   to {
     background-position:
@@ -231,22 +295,15 @@
     --reveal-anim: pop-in;
   }
 
-  /* 只在 JS 就绪后隐藏,脚本挂了内容照样可见 */
   .js-reveal [data-reveal]:not(.is-in) {
     opacity: 0;
   }
 
   [data-reveal].is-in {
-    animation: var(--reveal-anim) 700ms var(--reveal-ease) var(--reveal-delay)
+    animation: var(--reveal-anim) 680ms var(--reveal-ease) var(--reveal-delay)
       both;
   }
 
-  details[open] > .reveal-answer {
-    animation: fade-in 260ms var(--ease-soft) both;
-  }
-
-  /* Hero 演示:画布元素默认隐藏,由 GSAP 时间线接管(GSAP 写的是内联样式,优先于此) */
-  /* 画布是「设计软件里的一小块」,网格要比页面背景密,才有画板感 */
   .demo-canvas {
     --grid-size: 16px;
   }
@@ -255,7 +312,6 @@
     opacity: 0;
   }
 
-  /* gsap 分块没加载成功时的兜底:直接落终态,画布不留空白 */
   .demo-canvas.is-drawn .draw-item {
     opacity: 1;
   }
@@ -264,9 +320,9 @@
     animation: slide-left 320ms var(--ease-soft) both;
   }
 
-  /* 设计软件里的选中态:虚线框 + 尺寸标签,画完最后一帧才出现 */
+  /* 画布选中框：对齐设计工具蓝色选中线 + 四角锚点 */
   .demo-select {
-    --ants: color-mix(in oklab, var(--color-brand) 75%, transparent);
+    --ants: color-mix(in oklab, var(--color-info) 85%, transparent);
     background-image:
       repeating-linear-gradient(90deg, var(--ants) 0 6px, transparent 6px 12px),
       repeating-linear-gradient(90deg, var(--ants) 0 6px, transparent 6px 12px),
@@ -291,8 +347,464 @@
   }
 
   .typing-caret {
-    border-right: 2px solid var(--color-brand);
+    border-right: 2px solid var(--color-info);
     animation: caret 1s step-end infinite;
+  }
+
+  /* 现代科技感卡片：鼠标跟随光效只落在 1px 描边环上，不覆盖正文区域 */
+  .tech-card {
+    position: relative;
+    overflow: hidden;
+    transition:
+      border-color 260ms var(--ease-soft),
+      transform 260ms var(--ease-soft),
+      box-shadow 260ms var(--ease-soft);
+  }
+
+  .tech-card::before {
+    content: "";
+    pointer-events: none;
+    position: absolute;
+    inset: 0;
+    border-radius: inherit;
+    padding: 1px;
+    opacity: 0;
+    transition: opacity 240ms var(--ease-soft);
+    background: radial-gradient(
+      220px circle at var(--mx, 50%) var(--my, 50%),
+      color-mix(in oklab, var(--color-info) 70%, transparent),
+      transparent 70%
+    );
+    mask:
+      linear-gradient(#fff 0 0) content-box,
+      linear-gradient(#fff 0 0);
+    mask-composite: exclude;
+    -webkit-mask:
+      linear-gradient(#fff 0 0) content-box,
+      linear-gradient(#fff 0 0);
+    -webkit-mask-composite: xor;
+  }
+
+  .tech-card:hover::before {
+    opacity: 1;
+  }
+
+  .tech-card:hover {
+    border-color: color-mix(in oklab, var(--color-txt) 18%, var(--color-line));
+  }
+
+  /* Hero 背景网格径向聚焦：中心清晰、四周自然消融 */
+  .hero-grid-mask {
+    mask-image: radial-gradient(
+      ellipse 78% 72% at 50% 40%,
+      black 25%,
+      transparent 100%
+    );
+    -webkit-mask-image: radial-gradient(
+      ellipse 78% 72% at 50% 40%,
+      black 25%,
+      transparent 100%
+    );
+  }
+
+  /* 顶部扫描光束线 */
+  .hero-beam {
+    background: linear-gradient(
+      90deg,
+      transparent,
+      color-mix(in oklab, var(--color-info) 65%, transparent),
+      color-mix(in oklab, var(--color-success) 55%, transparent),
+      transparent
+    );
+    animation: beam-x 6s var(--ease-soft) infinite;
+  }
+
+  /* 演示卡绘制中微弱外发光 */
+  .demo-active-ring {
+    border-color: color-mix(in oklab, var(--color-info) 45%, var(--color-line));
+    box-shadow:
+      0 0 0 1px color-mix(in oklab, var(--color-info) 18%, transparent),
+      var(--shadow-panel);
+  }
+
+  /* 守护进程链路脉冲光点 */
+  .pipe-pulse {
+    animation: pulse-dot 2.2s linear infinite;
+  }
+
+  /* 精致按钮体系：内高光 + 层次投影 + 悬停微抬 + 按压回弹 */
+  .btn-primary {
+    position: relative;
+    overflow: hidden;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 0.45rem;
+    border-radius: 0.5rem;
+    background-color: var(--color-primary);
+    color: var(--color-primary-content);
+    font-weight: 500;
+    box-shadow:
+      inset 0 1px 0 rgba(255, 255, 255, 0.18),
+      0 1px 2px rgba(0, 0, 0, 0.16),
+      0 6px 16px -8px rgba(0, 0, 0, 0.35);
+    transition:
+      transform 180ms var(--ease-soft),
+      box-shadow 200ms var(--ease-soft),
+      opacity 180ms ease;
+  }
+
+  .btn-primary::after {
+    content: "";
+    pointer-events: none;
+    position: absolute;
+    inset: 0;
+    background: linear-gradient(
+      115deg,
+      transparent 28%,
+      rgba(255, 255, 255, 0.22) 50%,
+      transparent 72%
+    );
+    transform: translateX(-130%);
+    transition: transform 520ms var(--ease-soft);
+  }
+
+  .btn-primary:hover {
+    transform: translateY(-1px);
+    box-shadow:
+      inset 0 1px 0 rgba(255, 255, 255, 0.24),
+      0 2px 4px rgba(0, 0, 0, 0.18),
+      0 12px 24px -10px rgba(0, 0, 0, 0.45);
+  }
+
+  .btn-primary:hover::after {
+    transform: translateX(130%);
+  }
+
+  .btn-primary:active {
+    transform: translateY(0) scale(0.98);
+  }
+
+  .btn-secondary {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 0.45rem;
+    border-radius: 0.5rem;
+    border: 1px solid var(--color-line);
+    background-color: var(--color-panel);
+    color: var(--color-txt);
+    font-weight: 500;
+    box-shadow:
+      inset 0 1px 0 rgba(255, 255, 255, 0.06),
+      0 1px 2px rgba(0, 0, 0, 0.06);
+    transition:
+      transform 180ms var(--ease-soft),
+      border-color 180ms ease,
+      background-color 180ms ease,
+      color 180ms ease,
+      box-shadow 200ms var(--ease-soft);
+  }
+
+  .btn-secondary:hover {
+    transform: translateY(-1px);
+    border-color: color-mix(in oklab, var(--color-txt) 28%, var(--color-line));
+    background-color: var(--color-raise);
+    box-shadow:
+      inset 0 1px 0 rgba(255, 255, 255, 0.1),
+      0 6px 16px -10px rgba(0, 0, 0, 0.25);
+  }
+
+  .btn-secondary:active {
+    transform: translateY(0) scale(0.98);
+  }
+
+  .btn-icon {
+    display: inline-flex;
+    height: 2rem;
+    width: 2rem;
+    align-items: center;
+    justify-content: center;
+    border-radius: 0.5rem;
+    border: 1px solid var(--color-line);
+    background-color: var(--color-panel);
+    color: var(--color-mute);
+    box-shadow: 0 1px 2px rgba(0, 0, 0, 0.05);
+    transition:
+      transform 160ms var(--ease-soft),
+      border-color 160ms ease,
+      background-color 160ms ease,
+      color 160ms ease;
+  }
+
+  .btn-icon:hover {
+    transform: translateY(-1px);
+    border-color: color-mix(in oklab, var(--color-txt) 26%, var(--color-line));
+    background-color: var(--color-raise);
+  }
+
+  .btn-icon:active {
+    transform: translateY(0) scale(0.95);
+  }
+
+  /* 最小化笔宠物动画（与 packages/ui/src/index.css 同源，class 选择器支持多实例） */
+  .pet,
+  .pet svg {
+    display: block;
+    height: 100%;
+    width: 100%;
+  }
+
+  .pet svg {
+    overflow: visible;
+  }
+
+  .pet .pet-green-line,
+  .pet .pet-check-line,
+  .pet .pet-error-line {
+    transition: opacity 120ms linear;
+  }
+
+  .pet .pet-check-line,
+  .pet .pet-error-line,
+  .pet .pet-x-eyes,
+  .pet .pet-mouth-happy,
+  .pet .pet-mouth-sad {
+    opacity: 0;
+  }
+
+  .pet .pet-normal-eyes,
+  .pet .pet-x-eyes,
+  .pet .pet-mouth,
+  .pet .pet-mouth-happy,
+  .pet .pet-mouth-sad {
+    transition: opacity 140ms ease;
+  }
+
+  .pet .pet-shadow,
+  .pet .pet-normal-eyes {
+    transform-box: fill-box;
+    transform-origin: 50% 50%;
+  }
+
+  .pet .pet-blush,
+  .pet .pet-eyes-happy,
+  .pet .pet-hearts {
+    opacity: 0;
+    transition: opacity 160ms ease;
+  }
+
+  .pet .heart {
+    animation: petHeart 1.9s ease-in infinite;
+  }
+
+  .pet:hover .pet-blush,
+  .pet:hover .pet-eyes-happy,
+  .pet:hover .pet-hearts {
+    opacity: 1;
+  }
+
+  .pet:hover .pet-normal-eyes,
+  .pet:hover .pet-mouth {
+    opacity: 0;
+  }
+
+  .pet:hover .pet-mouth-happy {
+    opacity: 1;
+  }
+
+  .pet.state-idle .pet-inner {
+    animation: petFloat 2.8s infinite ease-in-out alternate;
+  }
+
+  .pet.state-idle .pet-normal-eyes {
+    animation: petBlink 4.4s infinite;
+  }
+
+  .pet.state-running .pet-inner {
+    animation: petFloat 2.4s infinite ease-in-out alternate;
+  }
+
+  .pet.state-running .pet-shadow {
+    animation: petShadow 2.4s infinite ease-in-out alternate;
+  }
+
+  .pet.state-running .pet-normal-eyes {
+    animation: petBlink 3.6s infinite;
+  }
+
+  .pet.state-running .paw {
+    animation: petPaw 1.2s infinite ease-in-out alternate;
+  }
+
+  .pet.state-running .paw.r {
+    animation-delay: 350ms;
+  }
+
+  .pet.state-success .pet-inner {
+    animation: petBounce 550ms infinite alternate ease-in-out;
+  }
+
+  .pet.state-success .pet-check-line,
+  .pet.state-success .pet-mouth-happy {
+    opacity: 1;
+  }
+
+  .pet.state-success .pet-mouth {
+    opacity: 0;
+  }
+
+  .pet.state-error .pet-inner {
+    animation: petShake 260ms infinite;
+  }
+
+  .pet.state-error .pet-error-line,
+  .pet.state-error .pet-x-eyes,
+  .pet.state-error .pet-mouth-sad {
+    opacity: 1;
+  }
+
+  .pet.state-error .pet-normal-eyes,
+  .pet.state-error .pet-mouth,
+  .pet.state-error .pet-mouth-happy,
+  .pet.state-error .pet-eyes-happy,
+  .pet.state-error .pet-blush,
+  .pet.state-error .pet-hearts {
+    opacity: 0;
+  }
+
+  .pet.state-idle:hover .pet-inner,
+  .pet.state-running:hover .pet-inner {
+    animation: petSquish 760ms infinite ease-in-out;
+    transform-box: fill-box;
+    transform-origin: 50% 100%;
+  }
+
+  .pet.state-idle:hover .paw,
+  .pet.state-running:hover .paw {
+    animation: petPawLift 900ms infinite ease-in-out alternate;
+  }
+
+  .pet.state-idle:hover .paw.r,
+  .pet.state-running:hover .paw.r {
+    animation-delay: 450ms;
+  }
+
+  .pet.state-idle:hover .pet-shadow,
+  .pet.state-running:hover .pet-shadow {
+    animation: petShadowSquish 760ms infinite ease-in-out;
+  }
+}
+
+@keyframes petFloat {
+  from {
+    transform: translateY(0);
+  }
+  to {
+    transform: translateY(-8px);
+  }
+}
+
+@keyframes petShadow {
+  from {
+    opacity: 0.55;
+    transform: scale(1);
+  }
+  to {
+    opacity: 0.35;
+    transform: scale(0.86);
+  }
+}
+
+@keyframes petBlink {
+  0%,
+  95%,
+  100% {
+    transform: scaleY(1);
+  }
+  97% {
+    transform: scaleY(0.12);
+  }
+}
+
+@keyframes petBounce {
+  from {
+    transform: translateY(0);
+  }
+  to {
+    transform: translateY(-14px);
+  }
+}
+
+@keyframes petShake {
+  0%,
+  100% {
+    transform: translate(0, 0) rotate(0);
+  }
+  25% {
+    transform: translate(-3px, 0) rotate(-1.2deg);
+  }
+  75% {
+    transform: translate(3px, 0) rotate(1.2deg);
+  }
+}
+
+@keyframes petPaw {
+  from {
+    transform: translateY(0);
+  }
+  to {
+    transform: translateY(-1.6px);
+  }
+}
+
+@keyframes petSquish {
+  0% {
+    transform: scale(1, 1) rotate(0deg);
+  }
+  40% {
+    transform: scale(1.045, 0.955) rotate(-0.6deg);
+  }
+  60% {
+    transform: scale(1.04, 0.96) rotate(0.6deg);
+  }
+  100% {
+    transform: scale(1, 1) rotate(0deg);
+  }
+}
+
+@keyframes petPawLift {
+  from {
+    transform: translateY(0);
+  }
+  to {
+    transform: translateY(-2.6px);
+  }
+}
+
+@keyframes petShadowSquish {
+  0%,
+  100% {
+    opacity: 0.5;
+    transform: scale(1);
+  }
+  45% {
+    opacity: 0.32;
+    transform: scale(0.84);
+  }
+}
+
+@keyframes petHeart {
+  0% {
+    opacity: 0;
+    transform: translateY(6px) scale(0.6);
+  }
+  25% {
+    opacity: 1;
+  }
+  100% {
+    opacity: 0;
+    transform: translateY(-18px) scale(1);
   }
 }
 

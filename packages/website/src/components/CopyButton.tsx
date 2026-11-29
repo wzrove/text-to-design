@@ -1,5 +1,7 @@
-import { Check, Copy } from '@lucide/solid';
+import Check from '@lucide/solid/icons/check';
+import Copy from '@lucide/solid/icons/copy';
 import { createSignal, onCleanup, Show } from 'solid-js';
+import { copyText } from '../clipboard';
 import { useLocale } from '../i18n/context';
 
 type Props = {
@@ -14,13 +16,11 @@ export default function CopyButton(props: Props) {
   let timer: ReturnType<typeof setTimeout> | undefined;
 
   async function copy() {
-    try {
-      await navigator.clipboard.writeText(props.text);
-      setCopied(true);
+    const ok = await copyText(props.text);
+    setCopied(ok);
+    if (ok) {
       clearTimeout(timer);
       timer = setTimeout(() => setCopied(false), 2000);
-    } catch {
-      setCopied(false);
     }
   }
 
@@ -32,14 +32,16 @@ export default function CopyButton(props: Props) {
       onClick={copy}
       aria-label={props.label ?? d().copy.aria}
       class={
-        'inline-flex items-center gap-1.5 rounded-md border border-line bg-raise px-2.5 py-1 font-mono text-xs text-mute transition hover:border-brand/50 hover:text-txt ' +
+        'btn-secondary px-2.5 py-1 font-mono text-xs text-mute hover:text-txt ' +
         (props.class ?? '')
       }
     >
       <Show when={copied()} fallback={<Copy size={14} aria-hidden="true" />}>
-        <Check size={14} class="text-brand" aria-hidden="true" />
+        <Check size={14} class="text-success" aria-hidden="true" />
       </Show>
-      <span>{copied() ? d().copy.done : d().copy.button}</span>
+      <span aria-live="polite">
+        {copied() ? d().copy.done : d().copy.button}
+      </span>
     </button>
   );
 }
