@@ -140,11 +140,11 @@ export const PLATFORM_KNOWLEDGE: Readonly<
       // 缺席也得给出口:`variable-binding` 配方第 3 节在无写入口时直接引这条,
       // 留 null 就等于对着调用方说「跳过」而不给做法(0007)。
       fallback:
-        '两条路,都不是变量那种玩法:① **本地样式** —— `jsd_create_style` 从一个既有节点抄出样式(本平台四类:PAINT / TEXT / EFFECT / GRID;契约的类别是三家 `StyleType` 的八项并集,余下四类本平台没有工厂,传过去会被写前点名拒),回 id;绑上去用 jsd_set_fill_color 的 fillStyleId / jsd_set_text 的 textStyleId / jsd_set_effects 的 effectStyleId / jsd_set_stroke 的 strokeStyleId。**⚠ 本平台未声明 `styleEnumeration`,样式清单(`jsd://styles` / `assets.styles`)恒空、列不出来**:已有样式的 id 只能从正用着它的节点上读(`*StyleId` 字段),新建的 id 从 `jsd_create_style` 回包记账(建重复了用 `jsd_delete_style` 删)。一条样式改一次,全档跟随。② **结构继承** —— 抽成 COMPONENT 后改主件,实例自动继承(批量套覆盖走 variant-sync 配方)。',
+        '两条路,都不是变量那种玩法:① **本地样式** —— `jsd_create_style` 从一个既有节点抄出样式(本平台四类:PAINT / TEXT / EFFECT / GRID;契约的类别是三家 `StyleType` 的八项并集,余下四类本平台没有工厂,传过去会被写前点名拒),回 id;绑上去用 jsd_set_fill_color 的 fillStyleId / jsd_set_text 的 textStyleId / jsd_set_effects 的 effectStyleId / jsd_set_stroke 的 strokeStyleId。清单可读 `jsd://styles` 或 `jsd_get_page` 的 `assets.styles`(本平台自 dec e1e66f0a 起已声明 `styleEnumeration` + `styleEnumerationSync`),建重复了用 `jsd_delete_style` 删。一条样式改一次,全档跟随。② **结构继承** —— 抽成 COMPONENT 后改主件,实例自动继承(批量套覆盖走 variant-sync 配方)。',
       evidence: [
         `${JSD}(全文无 variable 声明:grep -in variable 零命中)`,
-        'packages/ui/src/code/jsdesign/meta.ts capabilities=[styles](按 id 应用样式是有的;**不声明 styleEnumeration** —— 列不出样式,见 0043)',
-        'packages/shared/src/core/access.ts:174(listStylesAsync 在未声明 styleEnumeration 时直接返回空,四个 getter 一次都不调)',
+        'packages/ui/src/code/jsdesign/meta.ts capabilities 含 styles / styleEnumeration / styleEnumerationSync(按 id 应用与同步枚举均可用,见 dec e1e66f0a)',
+        'packages/shared/src/core/access.ts:174(listStylesAsync 按 styleEnumeration / styleEnumerationSync 选路)',
         'packages/ui/src/code/jsdesign/host.ts:48(createStyle 已接:`jsd_create_style` 走 jsDesign.createPaintStyle 等四工厂;四类样式的共同契约在 packages/shared/src/core/styles.ts)',
         `${JSD}:88-91(createPaintStyle / createTextStyle / createEffectStyle / createGridStyle)`,
         // 替代路径为什么只有样式:本平台的样式面就是「一组固定视觉」的唯一落点,
