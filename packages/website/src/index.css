@@ -1,7 +1,9 @@
 @import "tailwindcss";
+@import "text-to-design-components/daisy.css";
+@source "../../components/src";
 
 @theme {
-  /* 与 packages/ui (COLORS.md) 保持同一套中性色阶 + 语义色 + 节点类型色板 */
+  /* 官网扩展语义槽（节点色板 --color-dot-* 与 daisyUI 组件底座均由 components/daisy.css 提供） */
   --color-ink: #161a20;
   --color-panel: #1c2127;
   --color-raise: #22272e;
@@ -10,26 +12,9 @@
   --color-body: #d6dbe2;
   --color-mute: #8b949e;
 
-  --color-primary: #e5e7eb;
-  --color-primary-content: #16181c;
-
-  --color-success: #34c467;
-  --color-info: #5aa9f7;
-  --color-warning: #f59e0b;
-  --color-error: #f87171;
-
-  /* 品牌绿与珊瑚红仅作微弱图形/选中点缀，不做大面积荧光底 */
   --color-brand: #8ad654;
   --color-coral: #f76868;
   --color-code: #5aa9f7;
-
-  /* 节点类型分类色板（与 packages/ui/src/index.css 一致） */
-  --color-dot-frame: #0ea5e9;
-  --color-dot-rectangle: #6366f1;
-  --color-dot-ellipse: #14b8a6;
-  --color-dot-vector: #a855f7;
-  --color-dot-text: #22c55e;
-  --color-dot-component: #ec4899;
 
   --font-mono:
     ui-monospace, "SF Mono", "JetBrains Mono", Menlo, Consolas,
@@ -38,41 +23,59 @@
   --ease-soft: cubic-bezier(0.22, 1, 0.36, 1);
 }
 
+/* 官网自定义主题变量：写在层外以压过 daisyUI 默认主题层，宿主零 daisyui 依赖即可换肤 */
+:root,
+:root[data-theme="dark"] {
+  color-scheme: dark;
+  --color-primary: #e5e7eb;
+  --color-primary-content: #16181c;
+  --color-base-100: #1c2127;
+  --color-base-200: #161a20;
+  --color-base-300: #343b44;
+  --color-base-content: #e5e7eb;
+  --color-info: #5aa9f7;
+  --color-success: #34c467;
+  --color-warning: #f59e0b;
+  --color-error: #f87171;
+
+  --shadow-panel:
+    0 0 0 1px rgba(255, 255, 255, 0.04), 0 28px 64px -24px rgba(0, 0, 0, 0.75);
+  --shadow-card:
+    0 0 0 1px rgba(255, 255, 255, 0.02), 0 14px 36px -22px rgba(0, 0, 0, 0.6);
+}
+
+:root[data-theme="light"] {
+  color-scheme: light;
+  --color-primary: #26262b;
+  --color-primary-content: #ffffff;
+  --color-base-100: #ffffff;
+  --color-base-200: #f6f7f8;
+  --color-base-300: #e6e8eb;
+  --color-base-content: #26262b;
+  --color-info: #2563eb;
+  --color-success: #15803d;
+  --color-warning: #b45309;
+  --color-error: #d02626;
+
+  --color-ink: #f6f7f8;
+  --color-panel: #ffffff;
+  --color-raise: #f0f2f5;
+  --color-line: #e6e8eb;
+  --color-txt: #26262b;
+  --color-body: #333333;
+  --color-mute: #64707d;
+
+  --color-brand: #3f7a16;
+  --color-coral: #d24747;
+  --color-code: #2563eb;
+
+  --shadow-panel:
+    0 0 0 1px rgba(15, 23, 42, 0.06), 0 24px 60px -28px rgba(15, 23, 42, 0.18);
+  --shadow-card:
+    0 0 0 1px rgba(15, 23, 42, 0.04), 0 12px 28px -20px rgba(15, 23, 42, 0.14);
+}
+
 @layer base {
-  :root {
-    --shadow-panel:
-      0 0 0 1px rgba(255, 255, 255, 0.04), 0 28px 64px -24px rgba(0, 0, 0, 0.75);
-    --shadow-card:
-      0 0 0 1px rgba(255, 255, 255, 0.02), 0 14px 36px -22px rgba(0, 0, 0, 0.6);
-  }
-
-  :root[data-theme="light"] {
-    --color-ink: #f6f7f8;
-    --color-panel: #ffffff;
-    --color-raise: #f0f2f5;
-    --color-line: #e6e8eb;
-    --color-txt: #26262b;
-    --color-body: #333333;
-    --color-mute: #64707d;
-
-    --color-primary: #26262b;
-    --color-primary-content: #ffffff;
-
-    --color-success: #15803d;
-    --color-info: #2563eb;
-    --color-warning: #b45309;
-    --color-error: #d02626;
-
-    --color-brand: #3f7a16;
-    --color-coral: #d24747;
-    --color-code: #2563eb;
-
-    --shadow-panel:
-      0 0 0 1px rgba(15, 23, 42, 0.06), 0 24px 60px -28px rgba(15, 23, 42, 0.18);
-    --shadow-card:
-      0 0 0 1px rgba(15, 23, 42, 0.04), 0 12px 28px -20px rgba(15, 23, 42, 0.14);
-  }
-
   html {
     scroll-behavior: smooth;
   }
@@ -432,8 +435,8 @@
     animation: pulse-dot 2.2s linear infinite;
   }
 
-  /* 精致按钮体系：内高光 + 层次投影 + 悬停微抬 + 按压回弹 */
-  .btn-primary {
+  /* 官网主 CTA 扫光按钮（与 daisyUI .btn-primary 错开命名避免撞层） */
+  .site-btn-primary {
     position: relative;
     overflow: hidden;
     display: inline-flex;
@@ -454,7 +457,7 @@
       opacity 180ms ease;
   }
 
-  .btn-primary::after {
+  .site-btn-primary::after {
     content: "";
     pointer-events: none;
     position: absolute;
@@ -469,7 +472,7 @@
     transition: transform 520ms var(--ease-soft);
   }
 
-  .btn-primary:hover {
+  .site-btn-primary:hover {
     transform: translateY(-1px);
     box-shadow:
       inset 0 1px 0 rgba(255, 255, 255, 0.24),
@@ -477,351 +480,17 @@
       0 12px 24px -10px rgba(0, 0, 0, 0.45);
   }
 
-  .btn-primary:hover::after {
+  .site-btn-primary:hover::after {
     transform: translateX(130%);
   }
 
-  .btn-primary:active {
+  .site-btn-primary:active {
     transform: translateY(0) scale(0.98);
-  }
-
-  .btn-secondary {
-    display: inline-flex;
-    align-items: center;
-    justify-content: center;
-    gap: 0.45rem;
-    border-radius: 0.5rem;
-    border: 1px solid var(--color-line);
-    background-color: var(--color-panel);
-    color: var(--color-txt);
-    font-weight: 500;
-    box-shadow:
-      inset 0 1px 0 rgba(255, 255, 255, 0.06),
-      0 1px 2px rgba(0, 0, 0, 0.06);
-    transition:
-      transform 180ms var(--ease-soft),
-      border-color 180ms ease,
-      background-color 180ms ease,
-      color 180ms ease,
-      box-shadow 200ms var(--ease-soft);
-  }
-
-  .btn-secondary:hover {
-    transform: translateY(-1px);
-    border-color: color-mix(in oklab, var(--color-txt) 28%, var(--color-line));
-    background-color: var(--color-raise);
-    box-shadow:
-      inset 0 1px 0 rgba(255, 255, 255, 0.1),
-      0 6px 16px -10px rgba(0, 0, 0, 0.25);
-  }
-
-  .btn-secondary:active {
-    transform: translateY(0) scale(0.98);
-  }
-
-  .btn-icon {
-    display: inline-flex;
-    height: 2rem;
-    width: 2rem;
-    align-items: center;
-    justify-content: center;
-    border-radius: 0.5rem;
-    border: 1px solid var(--color-line);
-    background-color: var(--color-panel);
-    color: var(--color-mute);
-    box-shadow: 0 1px 2px rgba(0, 0, 0, 0.05);
-    transition:
-      transform 160ms var(--ease-soft),
-      border-color 160ms ease,
-      background-color 160ms ease,
-      color 160ms ease;
-  }
-
-  .btn-icon:hover {
-    transform: translateY(-1px);
-    border-color: color-mix(in oklab, var(--color-txt) 26%, var(--color-line));
-    background-color: var(--color-raise);
-  }
-
-  .btn-icon:active {
-    transform: translateY(0) scale(0.95);
-  }
-
-  /* 最小化笔宠物动画（与 packages/ui/src/index.css 同源，class 选择器支持多实例） */
-  .pet,
-  .pet svg {
-    display: block;
-    height: 100%;
-    width: 100%;
-  }
-
-  .pet svg {
-    overflow: visible;
-  }
-
-  .pet .pet-green-line,
-  .pet .pet-check-line,
-  .pet .pet-error-line {
-    transition: opacity 120ms linear;
-  }
-
-  .pet .pet-check-line,
-  .pet .pet-error-line,
-  .pet .pet-x-eyes,
-  .pet .pet-mouth-happy,
-  .pet .pet-mouth-sad {
-    opacity: 0;
-  }
-
-  .pet .pet-normal-eyes,
-  .pet .pet-x-eyes,
-  .pet .pet-mouth,
-  .pet .pet-mouth-happy,
-  .pet .pet-mouth-sad {
-    transition: opacity 140ms ease;
-  }
-
-  .pet .pet-shadow,
-  .pet .pet-normal-eyes {
-    transform-box: fill-box;
-    transform-origin: 50% 50%;
-  }
-
-  .pet .pet-blush,
-  .pet .pet-eyes-happy,
-  .pet .pet-hearts {
-    opacity: 0;
-    transition: opacity 160ms ease;
-  }
-
-  .pet .heart {
-    animation: petHeart 1.9s ease-in infinite;
-  }
-
-  .pet:hover .pet-blush,
-  .pet:hover .pet-eyes-happy,
-  .pet:hover .pet-hearts {
-    opacity: 1;
-  }
-
-  .pet:hover .pet-normal-eyes,
-  .pet:hover .pet-mouth {
-    opacity: 0;
-  }
-
-  .pet:hover .pet-mouth-happy {
-    opacity: 1;
-  }
-
-  .pet.state-idle .pet-inner {
-    animation: petFloat 2.8s infinite ease-in-out alternate;
-  }
-
-  .pet.state-idle .pet-normal-eyes {
-    animation: petBlink 4.4s infinite;
-  }
-
-  .pet.state-running .pet-inner {
-    animation: petFloat 2.4s infinite ease-in-out alternate;
-  }
-
-  .pet.state-running .pet-shadow {
-    animation: petShadow 2.4s infinite ease-in-out alternate;
-  }
-
-  .pet.state-running .pet-normal-eyes {
-    animation: petBlink 3.6s infinite;
-  }
-
-  .pet.state-running .paw {
-    animation: petPaw 1.2s infinite ease-in-out alternate;
-  }
-
-  .pet.state-running .paw.r {
-    animation-delay: 350ms;
-  }
-
-  .pet.state-success .pet-inner {
-    animation: petBounce 550ms infinite alternate ease-in-out;
-  }
-
-  .pet.state-success .pet-check-line,
-  .pet.state-success .pet-mouth-happy {
-    opacity: 1;
-  }
-
-  .pet.state-success .pet-mouth {
-    opacity: 0;
-  }
-
-  .pet.state-error .pet-inner {
-    animation: petShake 260ms infinite;
-  }
-
-  .pet.state-error .pet-error-line,
-  .pet.state-error .pet-x-eyes,
-  .pet.state-error .pet-mouth-sad {
-    opacity: 1;
-  }
-
-  .pet.state-error .pet-normal-eyes,
-  .pet.state-error .pet-mouth,
-  .pet.state-error .pet-mouth-happy,
-  .pet.state-error .pet-eyes-happy,
-  .pet.state-error .pet-blush,
-  .pet.state-error .pet-hearts {
-    opacity: 0;
-  }
-
-  .pet.state-idle:hover .pet-inner,
-  .pet.state-running:hover .pet-inner {
-    animation: petSquish 760ms infinite ease-in-out;
-    transform-box: fill-box;
-    transform-origin: 50% 100%;
-  }
-
-  .pet.state-idle:hover .paw,
-  .pet.state-running:hover .paw {
-    animation: petPawLift 900ms infinite ease-in-out alternate;
-  }
-
-  .pet.state-idle:hover .paw.r,
-  .pet.state-running:hover .paw.r {
-    animation-delay: 450ms;
-  }
-
-  .pet.state-idle:hover .pet-shadow,
-  .pet.state-running:hover .pet-shadow {
-    animation: petShadowSquish 760ms infinite ease-in-out;
-  }
-}
-
-@keyframes petFloat {
-  from {
-    transform: translateY(0);
-  }
-  to {
-    transform: translateY(-8px);
-  }
-}
-
-@keyframes petShadow {
-  from {
-    opacity: 0.55;
-    transform: scale(1);
-  }
-  to {
-    opacity: 0.35;
-    transform: scale(0.86);
-  }
-}
-
-@keyframes petBlink {
-  0%,
-  95%,
-  100% {
-    transform: scaleY(1);
-  }
-  97% {
-    transform: scaleY(0.12);
-  }
-}
-
-@keyframes petBounce {
-  from {
-    transform: translateY(0);
-  }
-  to {
-    transform: translateY(-14px);
-  }
-}
-
-@keyframes petShake {
-  0%,
-  100% {
-    transform: translate(0, 0) rotate(0);
-  }
-  25% {
-    transform: translate(-3px, 0) rotate(-1.2deg);
-  }
-  75% {
-    transform: translate(3px, 0) rotate(1.2deg);
-  }
-}
-
-@keyframes petPaw {
-  from {
-    transform: translateY(0);
-  }
-  to {
-    transform: translateY(-1.6px);
-  }
-}
-
-@keyframes petSquish {
-  0% {
-    transform: scale(1, 1) rotate(0deg);
-  }
-  40% {
-    transform: scale(1.045, 0.955) rotate(-0.6deg);
-  }
-  60% {
-    transform: scale(1.04, 0.96) rotate(0.6deg);
-  }
-  100% {
-    transform: scale(1, 1) rotate(0deg);
-  }
-}
-
-@keyframes petPawLift {
-  from {
-    transform: translateY(0);
-  }
-  to {
-    transform: translateY(-2.6px);
-  }
-}
-
-@keyframes petShadowSquish {
-  0%,
-  100% {
-    opacity: 0.5;
-    transform: scale(1);
-  }
-  45% {
-    opacity: 0.32;
-    transform: scale(0.84);
-  }
-}
-
-@keyframes petHeart {
-  0% {
-    opacity: 0;
-    transform: translateY(6px) scale(0.6);
-  }
-  25% {
-    opacity: 1;
-  }
-  100% {
-    opacity: 0;
-    transform: translateY(-18px) scale(1);
   }
 }
 
 @media (prefers-reduced-motion: reduce) {
-  html {
-    scroll-behavior: auto;
-  }
-
   .js-reveal [data-reveal]:not(.is-in) {
     opacity: 1;
-  }
-
-  *,
-  *::before,
-  *::after {
-    animation-duration: 0.01ms !important;
-    animation-iteration-count: 1 !important;
-    transition-duration: 0.01ms !important;
   }
 }

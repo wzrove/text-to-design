@@ -236,6 +236,43 @@ importers:
         specifier: 'catalog:'
         version: 5.1.1(@types/node@26.6.6)(vite@8.3.8(@types/node@26.6.6)(esbuild@0.28.2)(jiti@2.7.0)(tsx@4.23.15)(yaml@2.9.1))
 
+  packages/components:
+    dependencies:
+      '@solidjs/web':
+        specifier: 'catalog:'
+        version: 2.0.3(solid-js@2.0.3)
+      daisyui:
+        specifier: ^5.8.1
+        version: 5.8.1
+      solid-js:
+        specifier: 'catalog:'
+        version: 2.0.3
+    devDependencies:
+      '@types/node':
+        specifier: 'catalog:'
+        version: 26.6.6
+      typescript:
+        specifier: 'catalog:'
+        version: 7.0.2
+
+  packages/draw-line:
+    devDependencies:
+      '@types/node':
+        specifier: 'catalog:'
+        version: 26.6.6
+      concurrently:
+        specifier: 'catalog:'
+        version: 10.0.7
+      typescript:
+        specifier: 'catalog:'
+        version: 7.0.2
+      vite:
+        specifier: 'catalog:'
+        version: 8.3.8(@types/node@26.6.6)(esbuild@0.28.2)(jiti@2.7.0)(tsx@4.23.15)(yaml@2.9.1)
+      vite-plugin-singlefile:
+        specifier: ^2.3.4
+        version: 2.3.4(vite@8.3.8(@types/node@26.6.6)(esbuild@0.28.2)(jiti@2.7.0)(tsx@4.23.15)(yaml@2.9.1))
+
   packages/mcp-server:
     dependencies:
       '@modelcontextprotocol/client':
@@ -364,9 +401,6 @@ importers:
       concurrently:
         specifier: 'catalog:'
         version: 10.0.7
-      daisyui:
-        specifier: ^5.8.1
-        version: 5.8.1
       postcss:
         specifier: ^8.5.33
         version: 8.5.33
@@ -376,6 +410,9 @@ importers:
       tailwindcss:
         specifier: ^4.3.5
         version: 4.3.5
+      text-to-design-components:
+        specifier: workspace:*
+        version: link:../components
       text-to-design-shared:
         specifier: workspace:*
         version: link:../shared
@@ -409,9 +446,6 @@ importers:
       '@types/node':
         specifier: 'catalog:'
         version: 26.6.6
-      gsap:
-        specifier: ^3.15.1
-        version: 3.15.1
       postcss:
         specifier: ^8.5.33
         version: 8.5.33
@@ -421,6 +455,9 @@ importers:
       tailwindcss:
         specifier: ^4.3.5
         version: 4.3.5
+      text-to-design-components:
+        specifier: workspace:*
+        version: link:../components
       typescript:
         specifier: 'catalog:'
         version: 7.0.2
@@ -2291,9 +2328,6 @@ packages:
 
   graceful-fs@4.2.11:
     resolution: {integrity: sha512-RbJ5/jmFcNNCcDV5o9eTnBLJ/HszWV0P73bc+Ff4nS/rJj+YaS6IGyiOL0VoBYX+l1Wrl3k63h/KrH+nhJ0XvQ==}
-
-  gsap@3.15.1:
-    resolution: {integrity: sha512-63yjWRFWj3QRP1UOuD8kcidCcy3nxb1mMRpwHr/xJRvPfm9GtWOXFAYUiL0ro1fgPq2nY53LR+98pAgy9BumBg==}
 
   hono@4.13.19:
     resolution: {integrity: sha512-KmXvQAXwcAHV+muzbIwoJ23niEB5nMoDVr9WcRkU8mvjUECm/1+7v4Jgp7P7a+H6MLFrh+vXrGonGrGS+RQfkA==}
@@ -4400,8 +4434,6 @@ snapshots:
       ini: 6.0.0
 
   graceful-fs@4.2.11: {}
-
-  gsap@3.15.1: {}
 
   hono@4.13.19: {}
 

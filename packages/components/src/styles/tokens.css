@@ -1,0 +1,40 @@
+/* 节点类型分类色板：必须放在 @plugin "daisyui" 之前，避免被插件处理吞掉 */
+@theme {
+  --color-dot-frame: #0ea5e9;
+  --color-dot-group: #94a3b8;
+  --color-dot-rectangle: #6366f1;
+  --color-dot-ellipse: #14b8a6;
+  --color-dot-line: #cbd5e1;
+  --color-dot-polygon: #f97316;
+  --color-dot-star: #eab308;
+  --color-dot-vector: #a855f7;
+  --color-dot-text: #22c55e;
+  --color-dot-component: #ec4899;
+  --color-dot-component-set: #f472b6;
+  --color-dot-instance: #f9a8d4;
+  --color-dot-boolean-operation: #fb923c;
+  --color-dot-slice: #cbd5e1;
+}
+
+@layer utilities {
+  .badge-spin {
+    animation: badgeSpin 900ms linear infinite;
+  }
+
+  @keyframes badgeSpin {
+    to {
+      transform: rotate(360deg);
+    }
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+    scroll-behavior: auto !important;
+  }
+}

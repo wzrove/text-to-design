@@ -1,0 +1,113 @@
+@import "./tokens.css";
+
+@plugin "daisyui" {
+  themes: false;
+  /* 只装组件库用到的部分，避免全量 daisyUI CSS 内联进单文件产物 */
+  include:
+    rootcolor, svg, rootscrollgutter, properties, scrollbar, rootscrolllock,
+    button, badge, join, modal, toast, tooltip;
+}
+
+@plugin "daisyui/theme" {
+  name: "textdesign";
+  default: true;
+  prefersdark: false;
+  color-scheme: light;
+
+  --color-primary: #26262b;
+  --color-primary-content: #ffffff;
+  --color-secondary: #333333;
+  --color-secondary-content: #ffffff;
+  --color-accent: #f76868;
+  --color-accent-content: #ffffff;
+  --color-neutral: #2a2a2a;
+  --color-neutral-content: #ffffff;
+  --color-base-100: #ffffff;
+  --color-base-200: #f6f7f8;
+  --color-base-300: #e6e8eb;
+  --color-base-content: #333333;
+  --color-info: #2563eb;
+  --color-info-content: #ffffff;
+  --color-success: #15803d;
+  --color-success-content: #052e12;
+  --color-warning: #b45309;
+  --color-warning-content: #3a2e00;
+  --color-error: #d02626;
+  --color-error-content: #ffffff;
+
+  --radius-selector: 0.5rem;
+  --radius-field: 0.25rem;
+  --radius-box: 0.5rem;
+  --size-selector: 0.25rem;
+  --size-field: 0.25rem;
+  --border: 1px;
+  --depth: 1;
+  --noise: 0;
+}
+
+@plugin "daisyui/theme" {
+  name: "textdesign_dark";
+  default: false;
+  prefersdark: false;
+  color-scheme: dark;
+
+  --color-primary: #e5e7eb;
+  --color-primary-content: #16181c;
+  --color-secondary: #c9cfd6;
+  --color-secondary-content: #14171b;
+  --color-accent: #f76868;
+  --color-accent-content: #2a0e0e;
+  --color-neutral: #2f3640;
+  --color-neutral-content: #e5e7eb;
+  --color-base-100: #1c2127;
+  --color-base-200: #22272e;
+  --color-base-300: #343b44;
+  --color-base-content: #d6dbe2;
+  --color-info: #5aa9f7;
+  --color-info-content: #cfe6ff;
+  --color-success: #34c467;
+  --color-success-content: #baf0cd;
+  --color-warning: #f59e0b;
+  --color-warning-content: #ffe1ad;
+  --color-error: #f87171;
+  --color-error-content: #ffd0d0;
+
+  --radius-selector: 0.5rem;
+  --radius-field: 0.25rem;
+  --radius-box: 0.5rem;
+  --size-selector: 0.25rem;
+  --size-field: 0.25rem;
+  --border: 1px;
+  --depth: 1;
+  --noise: 0;
+}
+
+/* 故意写在层外压过 daisyUI 同特异度规则（dec 0037）：窄面板气泡宽度与暗色抬升面 */
+.tooltip[data-tip] {
+  --tt-radius: var(--radius-box);
+  --tt-bg: color-mix(in srgb, var(--color-neutral) 92%, transparent);
+}
+
+.tooltip[data-tip]::before {
+  max-width: 12rem;
+  text-align: left;
+  padding-block: 0.4375rem;
+  padding-inline: 0.625rem;
+  font-size: 0.75rem;
+  line-height: 1.6;
+  text-wrap: pretty;
+  box-shadow: 0 4px 14px rgb(0 0 0 / 0.16);
+  backdrop-filter: blur(6px);
+}
+
+[data-theme="textdesign_dark"] .tooltip[data-tip] {
+  --tt-bg: color-mix(in srgb, var(--color-base-300) 88%, white);
+}
+
+[data-theme="textdesign_dark"] .tooltip[data-tip]::before {
+  box-shadow: 0 4px 14px rgb(0 0 0 / 0.45);
+}
+
+[data-theme="textdesign_dark"] .btn-ghost:is(:hover, :focus-visible) {
+  --btn-bg: var(--color-base-300);
+}

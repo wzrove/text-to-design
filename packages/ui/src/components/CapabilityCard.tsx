@@ -1,5 +1,10 @@
 import { createSignal, For, Show } from 'solid-js';
 import {
+  Button,
+  CollapsibleSection,
+  CollapsibleTrigger,
+} from 'text-to-design-components';
+import {
   CORE_CAPABILITIES,
   CORE_CAPABILITY_SPEC,
   HOST_CAPABILITIES,
@@ -8,19 +13,7 @@ import {
 } from 'text-to-design-shared';
 import { useBridge } from '../bridge/useBridge';
 import { t } from '../i18n/useLocale';
-import CollapsibleSection, { Trigger } from './CollapsibleSection';
 
-/**
- * 能力表:插件当前平台的「核心能力 / 平台差异能力 / 特有 op 名单」。
- *
- * 数据来自 UI 主动向插件 code 侧 ping(useBridge.refreshCapabilities),
- * 与 daemon 缓存、MCP 侧 capabilities 同源(都出自 adapter 的 meta)。
- * 默认收起:面板只有 360×520,能力表属于诊断信息,不进主视线。
- *
- * 展示纪律(沿用 LogDrawer/SelectionCard 的既有约定):
- * - 可用/不可用不能只靠颜色 → 字形 ✓ / — + 文字标签双保险;
- * - 折叠按钮给 aria-expanded/aria-controls,图标类装饰 aria-hidden="true"。
- */
 export default function CapabilityCard() {
   const { platform, capability, refreshCapabilities } = useBridge();
   const [expanded, setExpanded] = createSignal(false);
@@ -64,9 +57,11 @@ export default function CapabilityCard() {
                 })}
               </span>
             </Show>
-            <Trigger
+            <CollapsibleTrigger
               open={expanded()}
               controls="capability-body"
+              expandLabel={t('panel.expand')}
+              collapseLabel={t('panel.collapse')}
               onClick={() => setExpanded((v) => !v)}
               class="ml-auto"
             />
@@ -112,13 +107,14 @@ export default function CapabilityCard() {
             <p class="text-base-content/60">
               {t('capability.card.opsSection')}
             </p>
-            <button
-              type="button"
-              class="btn btn-ghost btn-xs text-base-content/60"
+            <Button
+              variant="ghost"
+              size="xs"
+              class="text-base-content/60"
               onClick={() => refreshCapabilities()}
             >
               {t('capability.card.refresh')}
-            </button>
+            </Button>
           </div>
           <Show
             when={opCount() > 0}

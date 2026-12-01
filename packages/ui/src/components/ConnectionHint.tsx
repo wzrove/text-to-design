@@ -1,46 +1,21 @@
-import { createMemo } from 'solid-js';
+import { createEffect, createMemo } from 'solid-js';
+import { Button, PRESETS, REPO_URL, runWaapi } from 'text-to-design-components';
 import type { MessageKey } from 'text-to-design-shared';
 import type { BridgeStatus } from '../bridge/BridgeSocket';
 import { useBridge } from '../bridge/useBridge';
 import { t } from '../i18n/useLocale';
 import { copyWithToast } from '../utils/clipboard';
 
-/**
- * 给 AI 的指令:注册 + 唤醒。
- *
- * 第 2 步是唤醒动作——shim 收到 jsd_ping 时若探不到 daemon 会 detached 拉起
- * (daemon/run.ts runShim),所以「调一次 ping」就等于「把后台服务叫起来」。
- * README 的第三步讲的就是这件事,这里让文案直说,用户不必自己推导。
- */
-
-/**
- * 手动常驻启动:daemon 子命令幂等(已有同版本实例直接退出,见 run.ts
- * ensureSoleDaemon),所以这条命令可以反复执行,也能写进 alias / 开机脚本。
- */
 const DAEMON_CMD = 'npx -y text-to-design-mcp@latest daemon';
 
-const GITHUB_URL = 'https://github.com/wzrove/text-to-design';
-
-/**
- * 提示条形态只有三种。
- *
- * 「连接中」**不是**其中一种:它是时间维度上的进行时,反馈落在 StatusBadge 的
- * 转圈上,不需要提示条换脸 —— 连接期间「后台服务尚未连接」依然是事实,引导卡上
- * 那两条路径也依然可执行,没有换掉的理由。status 如实上报,不在此处做时间修饰。
- */
 type Variant = 'connected' | 'superseded' | 'disconnected';
 
-/**
- * 卡片外观:每个形态给一整串(描边/底色/内边距),不做多串叠加 —— 叠加时
- * px-2.5 与 p-2.5 谁生效取决于生成顺序,不可控。文字色由内层元素各带各的。
- */
 const CARD: Record<Variant, string> = {
   connected: 'px-2.5 py-1.5 border-success/35 bg-success/8',
   superseded: 'px-2.5 py-1.5 border-warning/25 bg-warning/10',
   disconnected: 'p-2.5 border-warning/35 bg-warning/8',
 };
 
-/** live region 播报文案:按真实 status 取(含 connecting),压到一行,不念整张引导卡 */
 const ANNOUNCE: Record<BridgeStatus, MessageKey> = {
   connected: 'conn.announce.connected',
   connecting: 'conn.announce.connecting',
@@ -48,59 +23,49 @@ const ANNOUNCE: Record<BridgeStatus, MessageKey> = {
   disconnected: 'conn.announce.disconnected',
 };
 
-/** 连接引导:未连接给两条可执行路径;已连接给使用引导;被顶替给夺回动作 */
 export default function ConnectionHint() {
   const { status } = useBridge();
+  let cardEl: HTMLDivElement | undefined;
 
   const variant = createMemo<Variant>(() => {
     const s = status();
-    if (s === 'connected' || s === 'superseded') return s;
-    // connecting 与 disconnected 同属「还没连上」,共用引导卡
-    return 'disconnected';
+    return s === 'connected' || s === 'superseded' ? s : 'disconnected';
   });
 
-  /* 单行形态文案:节点常驻,切换时只换文本 + 文字色 */
+  createEffect(
+    () => variant(),
+    (v) => {
+      if (v === 'connected' || !cardEl) return;
+      runWaapi(cardEl, PRESETS.fade.enter, {
+        duration: PRESETS.fade.duration,
+        easing: PRESETS.fade.easing,
+      });
+    },
+  );
+
   const line = createMemo(() => {
     switch (variant()) {
       case 'connected':
-        return {
-          cls: 'text-success-content/90',
-          text: t('conn.connected'),
-        };
+        return { cls: 'text-success-content/90', text: t('conn.connected') };
       case 'superseded':
-        return {
-          cls: 'text-warning-content/90',
-          text: t('conn.superseded'),
-        };
+        return { cls: 'text-warning-content/90', text: t('conn.superseded') };
       default:
-        // 断开态:这一行让位给下面的引导卡,自身隐藏留白
         return { cls: 'hidden', text: '' };
     }
   });
 
-  // 连接状态是关键上下文:形态变化时播报;live region 节点常驻,故另起一处
-  // sr-only 载体 —— 可见部分只改显隐,屏读器不会播报显隐变化
   return (
-    // display:contents:外层只是为了「live region + 可见卡」共处一个组件;
-    // 它若自己占一个 flex 项,已连接时卡隐藏后会白拿一份父级 gap(实测 12px)。
-    // contents 让两个子元素直接参与父级 flex,隐藏/显示都不多占一格。
     <div class="contents">
       <div role="status" aria-live="polite" class="sr-only">
         {t(ANNOUNCE[status()])}
       </div>
 
-      {/*
-        形态切换只改显隐,不重建 DOM:掉线与被顶替会让形态来回切,而一旦按形态
-        返回新 JSX,整块提示条就被卸载重建 —— hint-enter 重播、按钮焦点与
-        「已复制」反馈尽失,看起来就是「组件在重载」
-
-        已连接不显示这张卡:状态徽章(绿点)+ 选中卡片的空态已经把「连上了、
-        选节点去复制」说完;再挂一条绿框等于同一句话占两处。连接中/未连接仍
-        保留引导卡,两条路径此刻依然可执行。
-      */}
       <div
+        ref={(el) => {
+          cardEl = el;
+        }}
         class={[
-          `hint-enter rounded-lg border text-xs ${CARD[variant()]}`,
+          `rounded-lg border text-xs ${CARD[variant()]}`,
           { hidden: variant() === 'connected' },
         ]}
       >
@@ -112,7 +77,7 @@ export default function ConnectionHint() {
               {t('conn.disconnected.title')}
             </span>
             <a
-              href={GITHUB_URL}
+              href={REPO_URL}
               target="_blank"
               rel="noreferrer"
               class="ml-auto shrink-0 text-warning-content/70 underline"
@@ -122,24 +87,24 @@ export default function ConnectionHint() {
           </div>
 
           <div class="mt-2 flex flex-wrap items-center gap-1.5">
-            <button
-              type="button"
-              class="btn btn-xs btn-outline"
-              onClick={() => copyWithToast(t('conn.wakeCmd'))}
+            <Button
+              variant="outline"
+              size="xs"
+              onClick={() => void copyWithToast(t('conn.wakeCmd'))}
             >
               {t('conn.copyAi')}
-            </button>
+            </Button>
             <span class="text-warning-content/80">{t('conn.copyAi.hint')}</span>
           </div>
 
           <div class="mt-1.5 flex flex-wrap items-center gap-1.5">
-            <button
-              type="button"
-              class="btn btn-xs btn-outline"
-              onClick={() => copyWithToast(DAEMON_CMD)}
+            <Button
+              variant="outline"
+              size="xs"
+              onClick={() => void copyWithToast(DAEMON_CMD)}
             >
               {t('conn.copyDaemon')}
-            </button>
+            </Button>
             <code
               class="min-w-0 truncate rounded bg-base-100/60 px-1 py-0.5 font-mono text-[10px] text-warning-content/80"
               title={DAEMON_CMD}

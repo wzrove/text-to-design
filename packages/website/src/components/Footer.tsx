@@ -1,6 +1,6 @@
 import { REPO_URL } from '../content';
 import { useLocale } from '../i18n/context';
-import ContactLinks from './ContactLinks';
+import { WebsiteContactBar } from './Header';
 
 export default function Footer() {
   const { d } = useLocale();
@@ -34,7 +34,7 @@ export default function Footer() {
 
         <div class="flex items-center gap-2">
           <span class="font-mono text-xs text-mute">{d().footer.contact}</span>
-          <ContactLinks popoverSide="top" />
+          <WebsiteContactBar popoverSide="top" />
         </div>
       </div>
     </footer>

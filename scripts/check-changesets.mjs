@@ -90,6 +90,7 @@ function releasesOf(source) {
 const COVERAGE = [
   { dir: 'packages/mcp-server/', owners: ['text-to-design-mcp'] },
   { dir: 'packages/ui/', owners: ['text-to-design-ui'] },
+  { dir: 'packages/components/', owners: ['text-to-design-ui'] },
   {
     dir: 'packages/shared/',
     owners: ['text-to-design-mcp', 'text-to-design-ui'],

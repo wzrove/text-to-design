@@ -1,11 +1,11 @@
 import { onSettled } from 'solid-js';
+import { initReveal } from 'text-to-design-components';
 import DemoSection from './components/DemoSection';
 import Footer from './components/Footer';
 import Header from './components/Header';
 import Hero from './components/Hero';
 import QuickStart from './components/QuickStart';
 import { RELEASES_URL, REPO_URL } from './content';
-import { initReveal } from './motion';
 
 export default function App() {
   onSettled(initReveal);
@@ -18,7 +18,7 @@ export default function App() {
       >
         Skip to content
       </a>
-      <Header releasesUrl={RELEASES_URL} repoUrl={REPO_URL} />
+      <Header releasesUrl={RELEASES_URL} />
       <main id="main-content" tabindex={-1} class="outline-none">
         <Hero releasesUrl={RELEASES_URL} repoUrl={REPO_URL} />
         <DemoSection />

@@ -1,14 +1,16 @@
 import Check from '@lucide/solid/icons/check';
 import Copy from '@lucide/solid/icons/copy';
-import { createSignal, onCleanup, Show } from 'solid-js';
-import { copyText } from '../clipboard';
+import { Show } from 'solid-js';
+import {
+  Button,
+  revealDelay,
+  useCopyFeedback,
+} from 'text-to-design-components';
 import { useLocale } from '../i18n/context';
-import { revealDelay } from '../motion';
 
 export default function Hero(props: { releasesUrl: string; repoUrl: string }) {
   const { d, f } = useLocale();
-  const [promptCopied, setPromptCopied] = createSignal(false);
-  let copyTimer: ReturnType<typeof setTimeout> | undefined;
+  const { copied: promptCopied, copy: copyPrompt } = useCopyFeedback();
 
   const titleParts = () => {
     const raw = d().hero.title;
@@ -17,17 +19,6 @@ export default function Hero(props: { releasesUrl: string; repoUrl: string }) {
     return { before: raw.slice(0, idx), after: raw.slice(idx + 7) };
   };
 
-  async function copyForAi() {
-    const ok = await copyText(d().install.prompt);
-    setPromptCopied(ok);
-    if (ok) {
-      clearTimeout(copyTimer);
-      copyTimer = setTimeout(() => setPromptCopied(false), 2000);
-    }
-  }
-
-  onCleanup(() => clearTimeout(copyTimer));
-
   return (
     <section
       id="top"
@@ -35,7 +26,6 @@ export default function Hero(props: { releasesUrl: string; repoUrl: string }) {
       data-releases={props.releasesUrl}
       class="relative overflow-hidden px-4 pt-24 pb-10 sm:px-8 sm:pt-36 sm:pb-16"
     >
-      {/* 顶部极柔棚拍顶光，零粒子零网格，让排版与画布工作台成为绝对主角 */}
       <div
         aria-hidden="true"
         class="pointer-events-none absolute -top-32 left-1/2 h-[420px] w-[min(92vw,960px)] -translate-x-1/2 rounded-full blur-3xl [background:radial-gradient(ellipse_at_center,color-mix(in_oklab,var(--color-info)_10%,transparent)_0%,color-mix(in_oklab,var(--color-brand)_7%,transparent)_45%,transparent_75%)]"
@@ -65,7 +55,6 @@ export default function Hero(props: { releasesUrl: string; repoUrl: string }) {
               aria-hidden="true"
               class="pointer-events-none absolute -right-[4px] -bottom-[4px] h-[7px] w-[7px] border border-info bg-panel"
             />
-            {/* 右下角轻停一枚精致矢量光标，点题 AI 正在选中画布 */}
             <svg
               aria-hidden="true"
               width="18"
@@ -101,21 +90,22 @@ export default function Hero(props: { releasesUrl: string; repoUrl: string }) {
           style={revealDelay(2, 70)}
           class="mt-8 flex items-center justify-center"
         >
-          <button
-            type="button"
-            onClick={copyForAi}
-            class="btn-primary px-7 py-3 text-sm"
+          <Button
+            onClick={() => void copyPrompt(d().install.prompt)}
+            leadingIcon={
+              <Show
+                when={promptCopied()}
+                fallback={<Copy size={15} aria-hidden="true" />}
+              >
+                <Check size={15} aria-hidden="true" />
+              </Show>
+            }
+            class="site-btn-primary px-7 py-3 text-sm"
           >
-            <Show
-              when={promptCopied()}
-              fallback={<Copy size={15} aria-hidden="true" />}
-            >
-              <Check size={15} aria-hidden="true" />
-            </Show>
             <span aria-live="polite">
               {promptCopied() ? d().hero.ctaCopied : d().hero.ctaCopyAi}
             </span>
-          </button>
+          </Button>
         </div>
       </div>
     </section>

@@ -31,6 +31,7 @@ const DOCS = join(ROOT, 'docs/design-decisions');
 /** 扫引用的代码根(与 `pnpm run typecheck` 覆盖的范围一致) */
 const CODE_ROOTS = [
   'packages/shared/src',
+  'packages/components/src',
   'packages/ui/src',
   'packages/mcp-server/src',
   'tests',

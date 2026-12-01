@@ -4,12 +4,21 @@ import Loader from '@lucide/solid/icons/loader';
 import Lock from '@lucide/solid/icons/lock';
 import RotateCw from '@lucide/solid/icons/rotate-cw';
 import SlidersHorizontal from '@lucide/solid/icons/sliders-horizontal';
-import type { gsap as GsapApi } from 'gsap';
 import { createSignal, For, Match, onSettled, Show, Switch } from 'solid-js';
+import {
+  Button,
+  createTimeline,
+  MOTION_EASE,
+  onFirstVisible,
+  PetLogo,
+  type PetPhase,
+  prefersReducedMotion,
+  SegmentedControl,
+  useCopyFeedback,
+  type WaapiTimeline,
+} from 'text-to-design-components';
 import { DEMO_TASKS, type DemoTask, type DemoTaskId } from '../content';
 import { useLocale } from '../i18n/context';
-import { onFirstVisible } from '../motion';
-import PetLogo, { type PetPhase } from './PetLogo';
 
 const HOLD_MS = 3200;
 const CHART_BARS = [30, 52, 44, 72, 66, 94];
@@ -23,108 +32,137 @@ const DOT_CLASS: Record<string, string> = {
 
 type Phase = 'typing' | 'thinking' | 'tool' | 'draw';
 
-function buildDrawTimeline(
-  g: typeof GsapApi,
-  root: HTMLElement,
-  id: DemoTaskId,
-) {
-  // oxlint-disable-next-line typescript/no-non-null-assertion
-  const one = (sel: string) => root.querySelector<HTMLElement>(sel)!;
+function buildDrawTimeline(root: HTMLElement, id: DemoTaskId): WaapiTimeline {
+  const one = (sel: string) => root.querySelector<HTMLElement>(sel);
   const many = (sel: string) =>
     Array.from(root.querySelectorAll<HTMLElement>(sel));
 
-  const cursor = root.querySelector<HTMLElement>('.ai-cursor');
-  const select = root.querySelector<HTMLElement>('.demo-select');
-  const tl = g.timeline({ paused: true, defaults: { ease: 'power3.out' } });
+  const cursor = one('.ai-cursor');
+  const select = one('.demo-select');
+  const tl = createTimeline();
 
   const addCursorAndSelect = (at: number) => {
     if (cursor) {
-      tl.fromTo(
+      tl.add(
         cursor,
-        { opacity: 0, x: -70, y: 40 },
-        { opacity: 1, x: 12, y: -6, duration: 0.65, ease: 'power2.out' },
-        0.1,
-      )
-        .to(cursor, { x: 88, y: 38, duration: 0.7, ease: 'power2.inOut' }, 0.85)
-        .to(cursor, { opacity: 0, duration: 0.35 }, at + 0.15);
+        [
+          { opacity: 0, transform: 'translate3d(-70px, 40px, 0)' },
+          {
+            opacity: 1,
+            transform: 'translate3d(12px, -6px, 0)',
+            offset: 0.42,
+            easing: MOTION_EASE.power2Out,
+          },
+          {
+            opacity: 1,
+            transform: 'translate3d(88px, 38px, 0)',
+            offset: 0.85,
+            easing: MOTION_EASE.power2InOut,
+          },
+          { opacity: 0, transform: 'translate3d(88px, 38px, 0)' },
+        ],
+        { at: 0.1, duration: Math.max(1.5, at + 0.4) },
+      );
     }
     if (select) {
-      tl.fromTo(select, { opacity: 0 }, { opacity: 1, duration: 0.35 }, at);
+      tl.add(select, [{ opacity: 0 }, { opacity: 1 }], {
+        at,
+        duration: 0.35,
+        easing: MOTION_EASE.out,
+      });
     }
   };
 
   if (id === 'chart') {
-    const bars = many('.draw-bar');
-    g.set(bars, { transformOrigin: '50% 100%' });
-
-    tl.fromTo(
+    tl.add(
       one('.draw-stage'),
-      { opacity: 0, y: 14, scale: 0.98 },
-      { opacity: 1, y: 0, scale: 1, duration: 0.48 },
-      0,
+      [
+        { opacity: 0, transform: 'translate3d(0, 14px, 0) scale(0.98)' },
+        { opacity: 1, transform: 'translate3d(0, 0, 0) scale(1)' },
+      ],
+      { at: 0, duration: 0.48 },
     )
-      .fromTo(
-        bars,
-        { scaleY: 0, opacity: 1 },
-        { scaleY: 1, opacity: 1, duration: 0.52, stagger: 0.07 },
-        0.3,
+      .add(
+        many('.draw-bar'),
+        [
+          { opacity: 1, transform: 'scaleY(0)' },
+          { opacity: 1, transform: 'scaleY(1)' },
+        ],
+        {
+          at: 0.3,
+          duration: 0.52,
+          stagger: 0.07,
+          transformOrigin: '50% 100%',
+        },
       )
-      .fromTo(
-        many('.draw-curve'),
-        { opacity: 0 },
-        { opacity: 1, duration: 0.5 },
-        0.7,
-      )
-      .fromTo(
+      .add(many('.draw-curve'), [{ opacity: 0 }, { opacity: 1 }], {
+        at: 0.7,
+        duration: 0.5,
+      })
+      .add(
         one('.draw-peak'),
-        { opacity: 0, y: -8, scale: 0.9 },
-        { opacity: 1, y: 0, scale: 1, duration: 0.4, ease: 'back.out(2)' },
-        0.95,
+        [
+          { opacity: 0, transform: 'translate3d(0, -8px, 0) scale(0.9)' },
+          { opacity: 1, transform: 'translate3d(0, 0, 0) scale(1)' },
+        ],
+        { at: 0.95, duration: 0.4, easing: MOTION_EASE.backOut },
       );
     addCursorAndSelect(1.35);
     return tl;
   }
 
   if (id === 'code') {
-    tl.fromTo(
+    tl.add(
       one('.draw-stage'),
-      { opacity: 0, y: 12 },
-      { opacity: 1, y: 0, duration: 0.42 },
-      0,
+      [
+        { opacity: 0, transform: 'translate3d(0, 12px, 0)' },
+        { opacity: 1, transform: 'translate3d(0, 0, 0)' },
+      ],
+      { at: 0, duration: 0.42 },
     )
-      .fromTo(
+      .add(
         one('.draw-url'),
-        { opacity: 0, y: 8 },
-        { opacity: 1, y: 0, duration: 0.38 },
-        0.28,
+        [
+          { opacity: 0, transform: 'translate3d(0, 8px, 0)' },
+          { opacity: 1, transform: 'translate3d(0, 0, 0)' },
+        ],
+        { at: 0.28, duration: 0.38 },
       )
-      .fromTo(
+      .add(
         many('.draw-code-line'),
-        { opacity: 0, x: -12 },
-        { opacity: 1, x: 0, duration: 0.32, stagger: 0.08 },
-        0.55,
+        [
+          { opacity: 0, transform: 'translate3d(-12px, 0, 0)' },
+          { opacity: 1, transform: 'translate3d(0, 0, 0)' },
+        ],
+        { at: 0.55, duration: 0.32, stagger: 0.08 },
       );
     addCursorAndSelect(1.2);
     return tl;
   }
 
-  tl.fromTo(
+  tl.add(
     one('.draw-stage'),
-    { opacity: 0, y: 16, scale: 0.97 },
-    { opacity: 1, y: 0, scale: 1, duration: 0.48 },
-    0,
+    [
+      { opacity: 0, transform: 'translate3d(0, 16px, 0) scale(0.97)' },
+      { opacity: 1, transform: 'translate3d(0, 0, 0) scale(1)' },
+    ],
+    { at: 0, duration: 0.48 },
   )
-    .fromTo(
+    .add(
       many('.draw-block'),
-      { opacity: 0, y: 10 },
-      { opacity: 1, y: 0, duration: 0.38, stagger: 0.1 },
-      0.26,
+      [
+        { opacity: 0, transform: 'translate3d(0, 10px, 0)' },
+        { opacity: 1, transform: 'translate3d(0, 0, 0)' },
+      ],
+      { at: 0.26, duration: 0.38, stagger: 0.1 },
     )
-    .fromTo(
+    .add(
       one('.draw-cta'),
-      { opacity: 0, scale: 0.92 },
-      { opacity: 1, scale: 1, duration: 0.4, ease: 'back.out(2)' },
-      0.85,
+      [
+        { opacity: 0, transform: 'scale(0.92)' },
+        { opacity: 1, transform: 'scale(1)' },
+      ],
+      { at: 0.85, duration: 0.4, easing: MOTION_EASE.backOut },
     );
   addCursorAndSelect(1.25);
   return tl;
@@ -138,6 +176,14 @@ export default function DemoSection() {
   const [petOverride, setPetOverride] = createSignal<PetPhase | null>(null);
   const [petTip, setPetTip] = createSignal<string | null>(null);
 
+  const { copy } = useCopyFeedback({
+    resetMs: 1500,
+    onResult: (ok) => {
+      setPetOverride(ok ? 'success' : 'running');
+      setPetTip(ok ? d().hero.ctaCopied : d().pet.drawing);
+    },
+  });
+
   const demoText = () => d().hero.demo[task().id];
   const heroPetPhase = (): PetPhase => {
     const manual = petOverride();
@@ -150,42 +196,23 @@ export default function DemoSection() {
 
   let studio: HTMLDivElement | undefined;
   let canvas: HTMLDivElement | undefined;
-  let tl: ReturnType<typeof GsapApi.timeline> | undefined;
-  let gsapMod: typeof GsapApi | undefined;
-  let loading: Promise<void> | undefined;
+  let tl: WaapiTimeline | undefined;
   let petTimer: ReturnType<typeof setTimeout> | undefined;
 
   async function onPetClick() {
     clearTimeout(petTimer);
-    try {
-      await navigator.clipboard.writeText(d().install.prompt);
-      setPetOverride('success');
-      setPetTip(d().hero.ctaCopied);
-    } catch {
-      setPetOverride('running');
-      setPetTip(d().pet.drawing);
-    }
+    await copy(d().install.prompt);
     petTimer = setTimeout(() => {
       setPetOverride(null);
       setPetTip(null);
     }, 1500);
   }
 
-  async function ensureTimeline() {
-    if (tl || !canvas) return;
-    if (!gsapMod) {
-      if (!loading) {
-        loading = import('gsap')
-          .then((mod) => {
-            gsapMod = mod.gsap;
-          })
-          .catch(() => canvas?.classList.add('is-drawn'));
-      }
-      await loading;
+  function ensureTimeline(): WaapiTimeline | undefined {
+    if (!tl && canvas) {
+      tl = buildDrawTimeline(canvas, task().id);
     }
-    if (!tl && canvas && gsapMod) {
-      tl = buildDrawTimeline(gsapMod, canvas, task().id);
-    }
+    return tl;
   }
 
   let cancelled = false;
@@ -215,7 +242,7 @@ export default function DemoSection() {
 
     setTyped(0);
     setPhase('typing');
-    tl?.pause(0);
+    ensureTimeline()?.reset();
 
     await sleep(360);
     if (!alive()) return;
@@ -235,11 +262,11 @@ export default function DemoSection() {
     if (!alive()) return;
 
     setPhase('draw');
-    await ensureTimeline();
+    const timeline = ensureTimeline();
     if (!alive()) return;
-    if (tl) {
-      tl.restart();
-      scheduleRotate(id, tl.duration() * 1000 + HOLD_MS);
+    if (timeline) {
+      timeline.play();
+      scheduleRotate(id, timeline.duration() * 1000 + HOLD_MS);
     } else {
       canvas?.classList.add('is-drawn');
       scheduleRotate(id, HOLD_MS);
@@ -255,19 +282,18 @@ export default function DemoSection() {
   function selectTask(next: DemoTask) {
     if (next.id === task().id) return;
     setTask(next);
-    tl?.kill();
+    tl?.cancel();
     tl = undefined;
     replay();
   }
 
   onSettled(() => {
-    void ensureTimeline();
-    let stopFirst: (() => void) | undefined;
+    let stopFirst: (() => void) | void;
 
-    if (window.matchMedia('(prefers-reduced-motion: reduce)').matches) {
+    if (prefersReducedMotion()) {
       setTyped(demoText().prompt.length);
       setPhase('draw');
-      void ensureTimeline().then(() => tl?.progress(1).pause());
+      ensureTimeline()?.finish();
     } else if (studio) {
       stopFirst = onFirstVisible(studio, () => void play(runId));
     }
@@ -278,14 +304,19 @@ export default function DemoSection() {
       clearTimeout(pending);
       clearTimeout(rotate);
       clearTimeout(petTimer);
-      tl?.kill();
+      tl?.cancel();
     };
   });
 
   return (
     <section id="demo" class="scroll-mt-20 pb-14 sm:pb-24">
       <div class="mx-auto w-full max-w-6xl px-4 sm:px-8">
-        <div ref={studio} data-reveal="scale">
+        <div
+          ref={(el) => {
+            studio = el;
+          }}
+          data-reveal="scale"
+        >
           <div
             class={[
               'overflow-hidden rounded-2xl border border-line bg-panel shadow-[var(--shadow-panel)] transition-[border-color,box-shadow] duration-200',
@@ -301,29 +332,23 @@ export default function DemoSection() {
                 </span>
               </div>
 
-              <div
-                role="group"
-                aria-label={d().hero.demoGroup}
+              <SegmentedControl
+                value={task().id}
+                onChange={(id) => {
+                  const next = DEMO_TASKS.find((t) => t.id === id);
+                  if (next) selectTask(next);
+                }}
+                label={d().hero.demoGroup}
+                options={DEMO_TASKS.map((t) => ({
+                  value: t.id,
+                  label: d().hero.demo[t.id].label,
+                }))}
                 class="order-last flex w-full items-center justify-center gap-1 rounded-lg border border-line bg-panel p-0.5 sm:order-none sm:mx-auto sm:w-auto"
-              >
-                <For each={DEMO_TASKS}>
-                  {(t) => (
-                    <button
-                      type="button"
-                      onClick={() => selectTask(t)}
-                      aria-pressed={t.id === task().id ? 'true' : 'false'}
-                      class={
-                        'flex-1 rounded-md px-2.5 py-1 font-mono text-[11px] transition sm:flex-initial sm:px-3 ' +
-                        (t.id === task().id
-                          ? 'bg-primary font-medium text-primary-content shadow-xs'
-                          : 'text-mute hover:text-txt')
-                      }
-                    >
-                      {d().hero.demo[t.id].label}
-                    </button>
-                  )}
-                </For>
-              </div>
+                itemClass="flex-1 rounded-md px-2.5 py-1 font-mono text-[11px] transition-colors sm:flex-initial sm:px-3"
+                activeItemClass="font-medium text-primary-content"
+                idleItemClass="text-mute hover:text-txt"
+                indicatorClass="rounded-md bg-primary shadow-xs"
+              />
 
               <div class="flex items-center gap-2">
                 <span class="inline-flex items-center gap-1.5 rounded-full border border-success/25 bg-success/10 px-2.5 py-0.5 font-mono text-[10px] text-success">
@@ -333,14 +358,13 @@ export default function DemoSection() {
                   </span>
                   {d().hero.connected}
                 </span>
-                <button
-                  type="button"
+                <Button
                   onClick={replay}
                   aria-label={d().hero.replay}
                   class="inline-flex h-7 w-7 items-center justify-center rounded-md text-mute transition hover:bg-raise hover:text-txt"
                 >
                   <RotateCw size={13} aria-hidden="true" />
-                </button>
+                </Button>
               </div>
             </div>
 
@@ -378,7 +402,9 @@ export default function DemoSection() {
               </aside>
 
               <div
-                ref={canvas}
+                ref={(el) => {
+                  canvas = el;
+                }}
                 class="demo-canvas dot-grid-bg relative flex min-h-[320px] min-w-0 items-center justify-center overflow-hidden bg-ink px-4 pt-8 pb-16 sm:min-h-[360px] sm:p-6"
               >
                 <div
@@ -423,14 +449,13 @@ export default function DemoSection() {
                       </span>
                     )}
                   </Show>
-                  <button
-                    type="button"
+                  <Button
                     onClick={onPetClick}
                     aria-label={d().pet.aria}
                     class="flex h-12 w-12 items-center justify-center rounded-xl border border-line bg-panel/95 p-1 shadow-[var(--shadow-card)] transition hover:border-txt/35"
                   >
                     <PetLogo phase={heroPetPhase()} idPrefix="demo-pet" />
-                  </button>
+                  </Button>
                 </div>
 
                 <Switch>
@@ -658,7 +683,6 @@ export default function DemoSection() {
           </div>
         </div>
 
-        {/* 三条精炼能力注脚，保持正文统一字阶 */}
         <dl class="mt-10 grid gap-6 border-t border-line/70 pt-8 sm:grid-cols-3">
           <For each={d().demoSection.highlights}>
             {(item) => (
