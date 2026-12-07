@@ -73,14 +73,8 @@ export const PRESETS: Record<PresencePreset, PresenceSpec> = {
     easing: MOTION_EASE.out,
   },
   sheet: {
-    enter: [
-      { transform: 'translateY(100%)' },
-      { transform: 'translateY(0)' },
-    ],
-    exit: [
-      { transform: 'translateY(0)' },
-      { transform: 'translateY(100%)' },
-    ],
+    enter: [{ transform: 'translateY(100%)' }, { transform: 'translateY(0)' }],
+    exit: [{ transform: 'translateY(0)' }, { transform: 'translateY(100%)' }],
     duration: MOTION_DURATION.slow,
     easing: MOTION_EASE.out,
   },

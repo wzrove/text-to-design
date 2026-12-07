@@ -247,9 +247,7 @@ export interface Tilt3dOptions {
 }
 
 /** Solid 2.0 3D 卡片倾斜 + 跟随高光指令（ref={tilt3d()}），基于共享单 rAF 阻尼插值 */
-export function tilt3d(
-  options: Tilt3dOptions = {},
-): (el: HTMLElement) => void {
+export function tilt3d(options: Tilt3dOptions = {}): (el: HTMLElement) => void {
   let node: HTMLElement | undefined;
 
   onSettled(() => {

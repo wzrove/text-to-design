@@ -569,11 +569,7 @@ export const textWriter: PropWriter = {
           '未指定 fontName 且读不到该文本当前字体(该平台对没设过样式的文本节点读不到字体),本次已跳过需要字体的样式写入;要改字号/行高等请同时传 fontName(取 jsd_list_fonts 的 fonts[] 成对值)。',
         );
       } else {
-        const status = await loadFont(
-          ctx.host,
-          current.family,
-          current.style,
-        );
+        const status = await loadFont(ctx.host, current.family, current.style);
         if (status === 'loaded') {
           ready = true;
         } else {

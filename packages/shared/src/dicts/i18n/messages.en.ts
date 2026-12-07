@@ -110,7 +110,8 @@ export const MESSAGES_EN = {
     'Another plugin panel has taken over this channel (only one panel is served at a time), so auto-reconnect has stopped. Click "Reclaim" next to the status badge to switch back to this panel.',
   'conn.disconnected.title': 'Not connected to the background service',
   'conn.disconnected.tutorial': 'Install guide',
-  'conn.firstRun': 'First time here? Copy this prompt to AI to check your environment and connect',
+  'conn.firstRun':
+    'First time here? Copy this prompt to AI to check your environment and connect',
   'conn.copyAi': 'Copy prompt for AI',
   'conn.copyAi.hint':
     'Checks Node.js/npm, registers MCP, starts the background service, and verifies with jsd_ping',
