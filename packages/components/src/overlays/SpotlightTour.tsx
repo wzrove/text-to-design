@@ -225,11 +225,10 @@ export default function SpotlightTour(props: SpotlightTourProps) {
   return (
     <Show when={props.open && props.steps.length > 0}>
       <Show
-        when={step()?.requireClick && spot() != null}
+        when={step()?.requireClick ? spot() : null}
         fallback={<div class="fixed inset-0 z-50" aria-hidden="true" />}
       >
-        {(_) => {
-          const r = () => spot()!;
+        {(r) => {
           return (
             <>
               <div
