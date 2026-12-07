@@ -32,8 +32,8 @@
     "domhandler": "^5.0.3",
     "fuse.js": "^7.5.0",
     "htmlparser2": "^10.0.0",
-    "lucide-static": "^1.77.0",
-    "ws": "^8.23.0",
+    "lucide-static": "^1.87.0",
+    "ws": "^8.23.1",
     "zod": "catalog:"
   },
   "devDependencies": {

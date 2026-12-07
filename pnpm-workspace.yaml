@@ -7,14 +7,14 @@ allowBuilds:
 catalog:
   zod: ^4.6.7
   typescript: ^7.0.2
-  '@types/node': ^26.6.6
-  vite: ^8.3.8
-  concurrently: 10.0.7
-  vitest: ^5.1.1
-  solid-js: ^2.0.3
-  '@solidjs/web': ^2.0.3
+  '@types/node': ^26.6.11
+  vite: ^8.4.1
+  concurrently: 10.1.0
+  vitest: ^5.1.2
+  solid-js: ^2.0.4
+  '@solidjs/web': ^2.0.4
   '@solidjs/vite-plugin': ^3.0.1
-  '@lucide/solid': ^1.78.0
+  '@lucide/solid': ^1.87.0
 minimumReleaseAgeExclude:
   - daisyui@5.7.46
   - '@lucide/solid@1.78.0'
