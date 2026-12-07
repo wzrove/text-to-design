@@ -1,5 +1,15 @@
 # text-to-design-ui
 
+## 1.0.0
+
+### Major Changes
+
+- 面板状态与首次引导升级：新增 PanelContext 和领域 store；首次连接由 AI 一次完成 Node.js/npm 检查、MCP 注册、后台启动与连接检查；SpotlightTour 支持交互步骤、菜单内容引导和边框内缩提示；分段控制改用共享 spring。
+
+### Minor Changes
+
+- 主题切换新增圆形遮罩，修复 Hero 演示切主题后空白；优化日志抽屉动画、Lucide 按需加载和联系栏组件；增加字体加载超时、auto-layout reparent 与空实例防护。
+
 ## 0.13.3
 
 ### Patch Changes
