@@ -107,7 +107,7 @@
       ]
     },
     "CSS": {
-      "language_servers": ["!biome", "..."],
+      "language_servers": ["!biome", "!tailwindcss-language-server", "..."],
       "format_on_save": "on",
       "prettier": {
         "allowed": false

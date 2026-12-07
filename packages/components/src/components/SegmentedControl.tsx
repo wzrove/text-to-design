@@ -1,6 +1,9 @@
 import type { JSX } from '@solidjs/web';
 import { createEffect, For, onSettled, Show } from 'solid-js';
 import { MOTION_DURATION, MOTION_EASE, runWaapi } from '../motion/presence';
+import { subscribeRaf } from '../motion/rafLoop';
+import { prefersReducedMotion } from '../motion/reducedMotion';
+import { stepSpring, type SpringState } from '../motion/spring';
 import Button from '../primitives/Button';
 
 export type SegmentedOption<T extends string> = {
@@ -22,9 +25,17 @@ interface IndicatorRect {
   height: number;
 }
 
+type IndicatorKey = keyof IndicatorRect;
+const INDICATOR_KEYS: readonly IndicatorKey[] = [
+  'left',
+  'top',
+  'width',
+  'height',
+];
+
 /**
  * 分段档位控件（支持纯文本档位与图标+Tooltip 档位）。
- * 传入 `indicatorClass` 时启用 FLIP + WAAPI 滑动滑块；未传时对新选中项播轻量 WAAPI 反馈。
+ * 传入 `indicatorClass` 时启用共享 rAF 弹簧滑块；未传时对新选中项播轻量 WAAPI 反馈。
  */
 export function SegmentedControl<T extends string>(props: {
   options: readonly SegmentedOption<T>[];
@@ -40,7 +51,7 @@ export function SegmentedControl<T extends string>(props: {
   itemClass?: string;
   activeItemClass?: string;
   idleItemClass?: string;
-  /** 滑动指示器 class（背景/圆角/描边/阴影）；传入后启用 FLIP + WAAPI 滑块 */
+  /** 滑动指示器 class（背景/圆角/描边/阴影）；传入后启用弹簧滑块 */
   indicatorClass?: string;
   tooltipVariant?: 'daisy' | 'popover';
   tooltipPosition?: 'bottom' | 'top';
@@ -49,8 +60,16 @@ export function SegmentedControl<T extends string>(props: {
   let groupEl: HTMLDivElement | undefined;
   let indicatorEl: HTMLSpanElement | undefined;
   const buttons = new Map<T, HTMLButtonElement>();
-  let prevRect: IndicatorRect | undefined;
   let activeAnim: Animation | null = null;
+  const springs: Record<IndicatorKey, SpringState> = {
+    left: { value: 0, velocity: 0 },
+    top: { value: 0, velocity: 0 },
+    width: { value: 0, velocity: 0 },
+    height: { value: 0, velocity: 0 },
+  };
+  let indicatorInitialized = false;
+  let indicatorTarget: IndicatorRect | undefined;
+  let stopIndicator: (() => void) | undefined;
 
   const measure = (value: T): IndicatorRect | undefined => {
     const grp = groupEl;
@@ -77,13 +96,51 @@ export function SegmentedControl<T extends string>(props: {
     el.style.opacity = '1';
   };
 
+  const stop = (): void => {
+    stopIndicator?.();
+    stopIndicator = undefined;
+  };
+
+  const moveTo = (next: IndicatorRect): void => {
+    indicatorTarget = next;
+    if (!indicatorInitialized || prefersReducedMotion()) {
+      stop();
+      for (const key of INDICATOR_KEYS) {
+        springs[key].value = next[key];
+        springs[key].velocity = 0;
+      }
+      indicatorInitialized = true;
+      place(next);
+      return;
+    }
+
+    if (stopIndicator) return;
+    stopIndicator = subscribeRaf((dtMs) => {
+      const target = indicatorTarget;
+      if (!target) {
+        stop();
+        return;
+      }
+      const rendered = {} as IndicatorRect;
+      let done = true;
+      for (const key of INDICATOR_KEYS) {
+        const spring = stepSpring(springs[key], target[key], dtMs);
+        springs[key].value = spring.value;
+        springs[key].velocity = spring.velocity;
+        rendered[key] = spring.value;
+        done &&= spring.done;
+      }
+      place(rendered);
+      if (done) stop();
+    });
+  };
+
   onSettled(() => {
     if (!props.indicatorClass) return;
     const sync = (): void => {
       const r = measure(props.value);
       if (!r) return;
-      place(r);
-      prevRect = r;
+      moveTo(r);
     };
     sync();
     const ro =
@@ -93,6 +150,7 @@ export function SegmentedControl<T extends string>(props: {
     if (ro && groupEl) ro.observe(groupEl);
     return () => {
       ro?.disconnect();
+      stop();
       activeAnim?.cancel();
       activeAnim = null;
     };
@@ -106,35 +164,7 @@ export function SegmentedControl<T extends string>(props: {
 
       if (props.indicatorClass && indicatorEl) {
         const next = measure(nextValue);
-        if (!next) return;
-        const prev = prevRect;
-        place(next);
-        prevRect = next;
-        if (!prev) return;
-
-        const dx = prev.left - next.left;
-        const dy = prev.top - next.top;
-        const sx = next.width > 0 ? prev.width / next.width : 1;
-        const sy = next.height > 0 ? prev.height / next.height : 1;
-        if (
-          Math.abs(dx) < 0.5 &&
-          Math.abs(dy) < 0.5 &&
-          Math.abs(sx - 1) < 0.01 &&
-          Math.abs(sy - 1) < 0.01
-        ) {
-          return;
-        }
-        indicatorEl.style.transformOrigin = 'top left';
-        activeAnim = runWaapi(
-          indicatorEl,
-          [
-            {
-              transform: `translate3d(${dx}px, ${dy}px, 0) scale(${sx}, ${sy})`,
-            },
-            { transform: 'translate3d(0, 0, 0) scale(1, 1)' },
-          ],
-          { duration: MOTION_DURATION.normal, easing: MOTION_EASE.out },
-        );
+        if (next) moveTo(next);
         return;
       }
 

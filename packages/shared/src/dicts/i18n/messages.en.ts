@@ -799,6 +799,7 @@ export const MESSAGES_EN = {
   'tour.prev': 'Back',
   'tour.next': 'Next',
   'tour.done': 'Done',
+  'tour.clickHint': 'Click the highlighted area to continue',
   'tour.step.status.title': 'Connection status',
   'tour.step.status.body':
     'Green means connected to the local MCP server. When offline, a retry button appears right next to it.',
@@ -818,8 +819,10 @@ export const MESSAGES_EN = {
   'tour.step.log.body':
     'Inspect AI requests, connection status, and error details; new errors show an unread badge here.',
   'tour.step.more.title': 'More settings',
-  'tour.step.more.body':
-    'Toggle camera lock, theme, language, and error reporting, or replay this feature tour anytime.',
+  'tour.step.more.body': 'Open the menu to see the available settings.',
+  'tour.step.more.menu.title': 'All settings live here',
+  'tour.step.more.menu.body':
+    'Replay the tour, adjust error reporting and camera lock, or change theme and language. Click Next when ready.',
   'tour.step.minimize.title': 'Minimize to floating pet',
   'tour.step.minimize.body':
     'Collapse the panel out of the way. Click the pet to quick-copy selected layers, or double-click to restore.',

@@ -753,6 +753,7 @@ export const MESSAGES_ZH_CN = {
   'tour.prev': '上一步',
   'tour.next': '下一步',
   'tour.done': '完成',
+  'tour.clickHint': '点击高亮区域继续',
   'tour.step.status.title': '连接状态与重连',
   'tour.step.status.body':
     '绿点表示已连上本地 MCP 服务；断开时右侧会出现重连按钮，可随时重新探测。',
@@ -772,8 +773,10 @@ export const MESSAGES_ZH_CN = {
   'tour.step.log.body':
     '查看 AI 调用记录、连接状态与报错详情；出现新错误时会在这里显示未读计数。',
   'tour.step.more.title': '更多设置',
-  'tour.step.more.body':
-    '包含相机锁（防止 AI 移动视角）、主题、语言、错误上报开关，也可随时重看本引导。',
+  'tour.step.more.body': '点开按钮，看看里面有哪些设置。',
+  'tour.step.more.menu.title': '设置都在这里',
+  'tour.step.more.menu.body':
+    '可重看功能引导、调整错误上报和相机锁，或切换主题与语言；看完点下一步。',
   'tour.step.minimize.title': '最小化为悬浮宠物',
   'tour.step.minimize.body':
     '收起面板不挡画布；缩小后单击宠物即可按当前模式复制选中图层，双击恢复面板。',

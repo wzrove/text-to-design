@@ -14,13 +14,7 @@ const PanelContext = createContext<PanelStore>();
 export function PanelProvider(props: ParentProps) {
   const prefs = usePanelPrefs();
   const min = usePanelMinimize();
-  const overlays = usePanelOverlays({
-    minimized: min.minimized,
-    copyMode: prefs.copyMode,
-    setCopyMode: prefs.setCopyMode,
-    codeRoles: prefs.codeRoles,
-    setCodeRoles: prefs.setCodeRoles,
-  });
+  const overlays = usePanelOverlays({ minimized: min.minimized });
   const value: PanelStore = { prefs, min, overlays };
 
   return <PanelContext value={value}>{props.children}</PanelContext>;

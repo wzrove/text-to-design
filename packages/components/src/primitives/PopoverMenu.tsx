@@ -10,6 +10,7 @@ export interface PopoverMenuProps {
   tooltipVariant?: 'daisy' | 'popover';
   triggerClass?: string;
   panelClass?: string;
+  panelTour?: string;
   ref?: (el: HTMLButtonElement) => void;
   children: (close: () => void) => JSX.Element;
 }
@@ -66,6 +67,7 @@ export default function PopoverMenu(props: PopoverMenuProps) {
             <div
               ref={panelRef}
               role="menu"
+              data-tour={props.panelTour}
               aria-label={props.triggerLabel}
               class={
                 props.panelClass ??

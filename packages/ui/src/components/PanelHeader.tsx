@@ -242,6 +242,7 @@ export default function PanelHeader(props: PanelHeaderProps) {
             triggerIcon={<MoreHorizontal size={14} />}
             triggerLabel={t('header.more')}
             triggerTip={t('header.more')}
+            panelTour="more-menu"
             tooltipVariant="daisy"
           >
             {(closeMenu) => (

@@ -91,6 +91,7 @@ export default function ConnectionHint() {
             <Button
               variant="outline"
               size="xs"
+              data-tour="connection-copy"
               onClick={() => void copyWithToast(t('conn.wakeCmd'))}
             >
               {t('conn.copyAi')}

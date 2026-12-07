@@ -234,3 +234,130 @@ export function pointerSpotlight(
     node = el;
   };
 }
+
+export interface Tilt3dOptions {
+  /** 最大倾斜角度（度，默认 10） */
+  maxDeg?: number;
+  /** 悬停缩放倍率（默认 1.03） */
+  scale?: number;
+  /** 透视景深 px（默认 420） */
+  perspective?: number;
+  /** 阻尼收敛速度（默认 16） */
+  factor?: number;
+}
+
+/** Solid 2.0 3D 卡片倾斜 + 跟随高光指令（ref={tilt3d()}），基于共享单 rAF 阻尼插值 */
+export function tilt3d(
+  options: Tilt3dOptions = {},
+): (el: HTMLElement) => void {
+  let node: HTMLElement | undefined;
+
+  onSettled(() => {
+    const el = node;
+    if (!el) return;
+
+    const maxDeg = options.maxDeg ?? 10;
+    const hoverScale = options.scale ?? 1.03;
+    const perspective = options.perspective ?? 420;
+    const factor = options.factor ?? 16;
+
+    let trx = 0;
+    let try_ = 0;
+    let ts = 1;
+    let tg = 0;
+    let crx = 0;
+    let cry = 0;
+    let cs = 1;
+    let cg = 0;
+    let unsub: (() => void) | undefined;
+
+    const stop = (): void => {
+      unsub?.();
+      unsub = undefined;
+    };
+
+    const apply = (): void => {
+      const settled =
+        Math.abs(crx) < 0.02 &&
+        Math.abs(cry) < 0.02 &&
+        Math.abs(cs - 1) < 0.001 &&
+        cg < 0.01;
+      el.style.transform = settled
+        ? ''
+        : `perspective(${perspective}px) rotateX(${crx.toFixed(2)}deg) rotateY(${cry.toFixed(2)}deg) scale(${cs.toFixed(4)})`;
+      el.style.setProperty('--glare', cg.toFixed(3));
+    };
+
+    const startLoop = (): void => {
+      if (unsub) return;
+      unsub = subscribeRaf((dtMs) => {
+        const a = 1 - Math.exp((-factor * dtMs) / 1000);
+        crx += (trx - crx) * a;
+        cry += (try_ - cry) * a;
+        cs += (ts - cs) * a;
+        cg += (tg - cg) * a;
+
+        const done =
+          Math.abs(trx - crx) < 0.04 &&
+          Math.abs(try_ - cry) < 0.04 &&
+          Math.abs(ts - cs) < 0.001 &&
+          Math.abs(tg - cg) < 0.01;
+        if (done) {
+          crx = trx;
+          cry = try_;
+          cs = ts;
+          cg = tg;
+          apply();
+          stop();
+          return;
+        }
+        apply();
+      });
+    };
+
+    const onMove = (e: PointerEvent): void => {
+      const rect = el.getBoundingClientRect();
+      if (rect.width <= 0 || rect.height <= 0) return;
+      const px = (e.clientX - rect.left) / rect.width;
+      const py = (e.clientY - rect.top) / rect.height;
+      el.style.setProperty('--mx', `${(px * 100).toFixed(1)}%`);
+      el.style.setProperty('--my', `${(py * 100).toFixed(1)}%`);
+
+      if (prefersReducedMotion()) {
+        el.style.setProperty('--glare', '1');
+        return;
+      }
+      trx = (0.5 - py) * 2 * maxDeg;
+      try_ = (px - 0.5) * 2 * maxDeg;
+      ts = hoverScale;
+      tg = 1;
+      startLoop();
+    };
+
+    const onLeave = (): void => {
+      if (prefersReducedMotion()) {
+        el.style.setProperty('--glare', '0');
+        return;
+      }
+      trx = 0;
+      try_ = 0;
+      ts = 1;
+      tg = 0;
+      startLoop();
+    };
+
+    el.addEventListener('pointermove', onMove, { passive: true });
+    el.addEventListener('pointerleave', onLeave, { passive: true });
+    return () => {
+      el.removeEventListener('pointermove', onMove);
+      el.removeEventListener('pointerleave', onLeave);
+      stop();
+      el.style.transform = '';
+      el.style.removeProperty('--glare');
+    };
+  });
+
+  return (el: HTMLElement) => {
+    node = el;
+  };
+}

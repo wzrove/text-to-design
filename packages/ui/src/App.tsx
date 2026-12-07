@@ -154,7 +154,6 @@ function Shell() {
           />
           <OnboardingTour
             open={overlays.tourOpen()}
-            onPreviewMode={overlays.previewTourMode}
             onFinish={overlays.finishTour}
           />
 

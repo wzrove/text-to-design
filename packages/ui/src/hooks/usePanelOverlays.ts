@@ -1,6 +1,5 @@
 import { type Accessor, createEffect, createMemo, createStore } from 'solid-js';
 import { useEscapeKey } from 'text-to-design-components';
-import type { CodeRole, CopyRequest } from 'text-to-design-shared';
 import { useBridge } from '../bridge/useBridge';
 import { APP_VERSION, isOutdated } from '../utils/version';
 import { readStored, writeStored } from './usePanelPrefs';
@@ -9,10 +8,6 @@ const TOUR_DONE_KEY = 'ttd.tour-done';
 
 export interface PanelOverlaysOptions {
   minimized: Accessor<boolean>;
-  copyMode: Accessor<CopyRequest['mode']>;
-  setCopyMode: (mode: CopyRequest['mode']) => void;
-  codeRoles: Accessor<CodeRole[]>;
-  setCodeRoles: (roles: CodeRole[]) => void;
 }
 
 /** 面板浮层状态机：日志抽屉/升级弹窗/隐私同意/首次引导的开关、Esc 收口与焦点归还 */
@@ -127,23 +122,10 @@ export function usePanelOverlays(opts: PanelOverlaysOptions) {
   );
 
   let tourAutoTriggered = readStored<boolean>(TOUR_DONE_KEY, false);
-  let modeBeforeTour: CopyRequest['mode'] | null = null;
-  const previewTourMode = (mode: CopyRequest['mode']): void => {
-    if (modeBeforeTour == null) modeBeforeTour = opts.copyMode();
-    if (opts.copyMode() === mode) return;
-    opts.setCopyMode(mode);
-    if (mode === 'code' && opts.codeRoles().length === 0) {
-      opts.setCodeRoles(['frontend']);
-    }
-  };
   const finishTour = (): void => {
     tourAutoTriggered = true;
     writeStored(TOUR_DONE_KEY, true);
     setTourOpen(false);
-    if (modeBeforeTour != null) {
-      opts.setCopyMode(modeBeforeTour);
-      modeBeforeTour = null;
-    }
     overflowEl?.focus();
   };
   createEffect(
@@ -214,7 +196,6 @@ export function usePanelOverlays(opts: PanelOverlaysOptions) {
     closeConsent,
     tourOpen,
     setTourOpen,
-    previewTourMode,
     finishTour,
     setUpgradeEl: (el: HTMLButtonElement) => {
       upgradeEl = el;
