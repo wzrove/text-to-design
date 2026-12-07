@@ -6,6 +6,7 @@ import {
   storeThemeMode,
   type ThemeMode,
   type ThemeConfig,
+  type ApplyThemeOptions,
 } from 'text-to-design-components';
 
 /**
@@ -28,8 +29,8 @@ const [pref, setPref] = createSignal<ThemePref>(
   readThemeMode(CONFIG.storageKey),
 );
 
-const apply = (p: ThemePref): void => {
-  applyTheme(p, CONFIG);
+const apply = (p: ThemePref, options?: ApplyThemeOptions): void => {
+  applyTheme(p, CONFIG, options);
 };
 
 /** 启动即调(main.tsx,render 之前):避免首帧闪白/闪黑 */
@@ -38,15 +39,18 @@ export function initTheme(): void {
   window
     .matchMedia('(prefers-color-scheme: dark)')
     .addEventListener('change', () => {
-      if (pref() === 'system') apply('system');
+      if (pref() === 'system') apply('system', { animate: true });
     });
 }
 
 export const themePref: Accessor<ThemePref> = pref;
 
-export function toggleTheme(): void {
+export function toggleTheme(event?: MouseEvent): void {
   const next = nextThemeMode(pref());
   setPref(next);
   storeThemeMode(CONFIG, next);
-  apply(next);
+  apply(next, {
+    animate: true,
+    origin: event ? { x: event.clientX, y: event.clientY } : undefined,
+  });
 }

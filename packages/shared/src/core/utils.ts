@@ -23,26 +23,34 @@ export function describeValue(value: unknown): string {
  */
 export const MIN_RESIZE_SIZE = 0.01;
 
+export const FONT_LOAD_TIMEOUT_MS = 5000;
+
 /**
- * 加载字体。**返回是否真的加载成功** —— 不成功不是「无所谓」:
- * 部分平台(MasterGo 实测)在改字号/行高等文本样式前,要求该段**当前字体**已加载,
- * 否则调用直接抛 `Cannot use unloaded font "…"`。此前这里把失败整个吞掉,于是
- * 失败一路静默到下游写入才炸,且报错指向引擎内部。调用方拿到 false 应落到
- * `WriteOutcome.warnings` 点名(0007 的「不允许静默失效」)。
- *
- * 仍不抛:字体不存在是**可预期**的输入问题(用户写了清单外的名字),不该让整次
- * 写入失败 —— 但必须让调用方看见。
+ * 加载字体并回报 `loaded / failed / timeout`。失败或 5 秒未返回时，调用方跳过
+ * 依赖字体的写入并点名；不能让一个永不 settle 的引擎 Promise 拖满整条请求。
  */
 export async function loadFont(
   host: DesignHost,
   family: string,
   style: string,
-): Promise<boolean> {
+): Promise<'loaded' | 'failed' | 'timeout'> {
+  const loading = (async (): Promise<'loaded' | 'failed'> => {
+    try {
+      await host.loadFontAsync({ family, style });
+      return 'loaded';
+    } catch {
+      return 'failed';
+    }
+  })();
+  let timer: ReturnType<typeof setTimeout> | undefined;
+  const timeout = new Promise<'timeout'>((resolve) => {
+    // 字体加载挂死时必须让出 25s 转发超时前的控制权
+    timer = setTimeout(() => resolve('timeout'), FONT_LOAD_TIMEOUT_MS);
+  });
   try {
-    await host.loadFontAsync({ family, style });
-    return true;
-  } catch {
-    return false;
+    return await Promise.race([loading, timeout]);
+  } finally {
+    if (timer !== undefined) clearTimeout(timer);
   }
 }
 

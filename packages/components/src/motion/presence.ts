@@ -19,7 +19,8 @@ export type PresencePreset =
   | 'scaleIn'
   | 'slideUp'
   | 'slideDown'
-  | 'popover';
+  | 'popover'
+  | 'sheet';
 
 export interface PresenceSpec {
   enter: Keyframe[];
@@ -69,6 +70,18 @@ export const PRESETS: Record<PresencePreset, PresenceSpec> = {
       { opacity: 0, transform: 'translateY(-6px)' },
     ],
     duration: MOTION_DURATION.fast,
+    easing: MOTION_EASE.out,
+  },
+  sheet: {
+    enter: [
+      { transform: 'translateY(100%)' },
+      { transform: 'translateY(0)' },
+    ],
+    exit: [
+      { transform: 'translateY(0)' },
+      { transform: 'translateY(100%)' },
+    ],
+    duration: MOTION_DURATION.slow,
     easing: MOTION_EASE.out,
   },
   popover: {

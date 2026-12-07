@@ -1,15 +1,13 @@
-import {
-  ArrowUpCircle,
-  Code2,
-  Lock,
-  Minimize2,
-  Monitor,
-  Moon,
-  MoreHorizontal,
-  PenTool,
-  Sun,
-  Unlock,
-} from '@lucide/solid';
+import ArrowUpCircle from '@lucide/solid/icons/circle-arrow-up';
+import Code2 from '@lucide/solid/icons/code-xml';
+import Lock from '@lucide/solid/icons/lock';
+import Minimize2 from '@lucide/solid/icons/minimize-2';
+import Monitor from '@lucide/solid/icons/monitor';
+import Moon from '@lucide/solid/icons/moon';
+import MoreHorizontal from '@lucide/solid/icons/ellipsis';
+import PenTool from '@lucide/solid/icons/pen-tool';
+import Sun from '@lucide/solid/icons/sun';
+import Unlock from '@lucide/solid/icons/lock-open';
 import { createMemo, Show } from 'solid-js';
 import {
   Button,

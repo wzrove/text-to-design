@@ -115,17 +115,16 @@ export const MESSAGES_ZH_CN = {
     '通道已被另一个插件面板接管(同一时刻只服务一个面板),自动重连已停止。点顶部状态徽章旁的「夺回」切回本面板。',
   'conn.disconnected.title': '尚未连接后台服务',
   'conn.disconnected.tutorial': '安装教程',
-  'conn.copyAi': '① 复制给 AI 助手',
-  'conn.copyDaemon': '② 复制启动命令',
-  'conn.copyAi.hint': '发给 AI,让它调用 jsd_ping 唤醒后台服务',
-  'conn.daemon.note':
-    '在本机终端执行即常驻到下次重启;重复执行安全(已有实例会自动跳过)。',
+  'conn.firstRun': '首次使用，复制提示并发给 AI，会自动检查环境并完成连接',
+  'conn.copyAi': '复制给 AI 助手',
+  'conn.copyAi.hint':
+    '包含 Node.js/npm 检查、MCP 注册、后台服务启动和 jsd_ping 连接检查',
   'conn.announce.connected': '已连接后台服务',
   'conn.announce.connecting': '正在连接后台服务',
   'conn.announce.superseded': '通道已被另一个插件面板接管',
   'conn.announce.disconnected': '尚未连接后台服务',
   'conn.wakeCmd':
-    '请帮我连接 text-to-design 后台服务:\n\n1. 若尚未注册 MCP 服务:用你工具原生的方式注册一个 stdio MCP server,\n   命令 npx -y text-to-design-mcp@latest(无需手动安装,npx 会自动拉取运行)。\n\n2. 注册后调用 jsd_ping —— 这一步会唤醒(必要时自动拉起)后台常驻服务。\n   若返回「插件未连接」,请提示我在设计软件里运行 text-to-design 插件。',
+    '请帮我完成 text-to-design 的首次安装与连接：\n\n1. 分别执行 node --version 和 npm --version，确认命令可用。Node.js 必须 >= 20，npm 随 Node.js 一起安装；若缺失或版本过低，根据我的操作系统指导我安装或升级 Node.js LTS。\n\n2. 环境就绪后启动后台服务：npx -y text-to-design-mcp@latest daemon。已有实例会自动跳过；若该命令需要在前台常驻，请告诉我在本机终端执行，不要一直等待命令退出。\n\n3. **MCP 注册是必需步骤**：先检查当前 MCP 配置；若没有 text-to-design，用你工具原生的方式注册 stdio MCP server，命令 npx -y text-to-design-mcp@latest；若已有，确认命令保持一致。刚修改过 MCP 配置时，提示我重启 AI 会话后重新发送这段提示，再继续下一步。\n\n4. 调用 jsd_ping 检查连接。若返回「插件未连接」，提示我在设计软件里运行 text-to-design 插件；连接成功后无需其他操作。',
 
   // ── 展开面板(所有「标题行 + 可折叠正文」共用,见 0026)──
   // 触发器是图标按钮,这两个名字只进屏读器/悬浮提示,不上屏 ——
@@ -757,6 +756,9 @@ export const MESSAGES_ZH_CN = {
   'tour.step.status.title': '连接状态与重连',
   'tour.step.status.body':
     '绿点表示已连上本地 MCP 服务；断开时右侧会出现重连按钮，可随时重新探测。',
+  'tour.step.connection.title': '首次连接：先检查环境',
+  'tour.step.connection.body':
+    '先点「复制给 AI 助手」并发送，AI 会检查 Node.js 与 npm，注册 MCP、启动后台服务并完成连接。',
   'tour.step.modeDesign.title': '设计模式',
   'tour.step.modeDesign.body':
     '允许 AI 直接创建和修改画布图层；适合从零生成页面、调整布局与视觉样式。',

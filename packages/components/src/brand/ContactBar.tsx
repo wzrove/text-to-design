@@ -43,6 +43,10 @@ export interface ContactBarProps {
   qrBackdropClass?: string;
   qrHoverOnFocus?: boolean;
   qrDismissOnEscape?: boolean;
+  /** 前置插槽 */
+  leading?: JSX.Element;
+  /** 后置插槽（如主题切换按钮） */
+  children?: JSX.Element;
 }
 
 /** 5 联联系/反馈/打赏图标栏（零图标依赖，支持 toast 或图标打勾两种 QQ 复制反馈） */
@@ -62,6 +66,7 @@ export default function ContactBar(props: ContactBarProps) {
       class={`flex items-center ${props.class ?? 'gap-1'}`}
       aria-label={props.labels.group}
     >
+      {props.leading}
       <Tooltip
         tip={props.labels.github}
         position={side()}
@@ -150,6 +155,7 @@ export default function ContactBar(props: ContactBarProps) {
         hoverOnFocus={props.qrHoverOnFocus}
         dismissOnEscape={props.qrDismissOnEscape}
       />
+      {props.children}
     </div>
   );
 }

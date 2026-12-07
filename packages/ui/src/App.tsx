@@ -1,4 +1,4 @@
-import { createEffect, createSignal, Show } from 'solid-js';
+import { createEffect, Show } from 'solid-js';
 import {
   MOTION_EASE,
   ResizeSync,
@@ -24,29 +24,18 @@ import OnboardingTour from './components/OnboardingTour';
 import PanelHeader from './components/PanelHeader';
 import SelectionCard from './components/SelectionCard';
 import UpgradeModal from './components/UpgradeModal';
-import { usePanelMinimize } from './hooks/usePanelMinimize';
-import { usePanelOverlays } from './hooks/usePanelOverlays';
-import { usePanelPrefs } from './hooks/usePanelPrefs';
+import { PanelProvider, usePanel } from './hooks/usePanel';
 import { locale, t } from './i18n/useLocale';
 import { dismissToast, showToast, toasts } from './utils/toast';
 
 function Shell() {
   const { status, canResize, chromeHeight, envTransitioning } = useBridge();
-  const prefs = usePanelPrefs();
-  const min = usePanelMinimize();
-  const overlays = usePanelOverlays({
-    minimized: min.minimized,
-    copyMode: prefs.copyMode,
-    setCopyMode: prefs.setCopyMode,
-    codeRoles: prefs.codeRoles,
-    setCodeRoles: prefs.setCodeRoles,
-  });
+  const { prefs, min, overlays } = usePanel();
 
-  const [logFloorHeld, setLogFloorHeld] = createSignal(false);
   createEffect(
     () => overlays.logOpen(),
     (open) => {
-      if (open) setLogFloorHeld(true);
+      if (open) overlays.holdLogFloor();
     },
   );
 
@@ -151,7 +140,7 @@ function Shell() {
           <LogDrawer
             open={overlays.logOpen()}
             onClose={overlays.closeLog}
-            onClosed={() => setLogFloorHeld(false)}
+            onClosed={overlays.releaseLogFloor}
           />
           <ToastHost items={toasts()} onDismiss={dismissToast} />
           <UpgradeModal
@@ -174,7 +163,7 @@ function Shell() {
               canResize() && min.panelPhase() === 'idle' && !envTransitioning()
             }
             target={() => rootEl}
-            floor={() => (logFloorHeld() ? PANEL_HEIGHT_OVERLAY : 0)}
+            floor={() => (overlays.logFloorHeld() ? PANEL_HEIGHT_OVERLAY : 0)}
             chromeHeight={chromeHeight}
             step={PANEL_RESIZE_STEP}
             slack={PANEL_HEIGHT_SLACK}
@@ -193,7 +182,9 @@ function Shell() {
 export default function App() {
   return (
     <BridgeProvider>
-      <Shell />
+      <PanelProvider>
+        <Shell />
+      </PanelProvider>
     </BridgeProvider>
   );
 }

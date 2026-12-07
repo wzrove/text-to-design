@@ -36,14 +36,23 @@ function engineAppend(
   parent: ReturnType<typeof makeFrame>,
   mutate: (c: unknown) => void,
 ): void {
-  Object.defineProperty(parent, 'appendChild', {
-    value: (child: unknown) => {
-      const self = parent as unknown as { children?: unknown[] };
-      self.children = [...(self.children ?? []), child];
-      (child as { parent?: unknown }).parent = parent;
-      mutate(child);
+  const insert = (child: unknown, index?: number): void => {
+    const self = parent as unknown as { children?: unknown[] };
+    const children = [...(self.children ?? [])];
+    children.splice(index ?? children.length, 0, child);
+    self.children = children;
+    (child as { parent?: unknown }).parent = parent;
+    mutate(child);
+  };
+  Object.defineProperties(parent, {
+    appendChild: {
+      value: (child: unknown) => insert(child),
+      configurable: true,
     },
-    configurable: true,
+    insertChild: {
+      value: (index: number, child: unknown) => insert(child, index),
+      configurable: true,
+    },
   });
 }
 
@@ -110,6 +119,28 @@ describe('reparentNodes 收尾:被父级布局改写的属性要压回', () => {
     const n = row as unknown as Record<string, unknown>;
     expect(n.primaryAxisAlignItems).toBe('CENTER');
     expect(n.counterAxisAlignItems).toBe('MAX');
+  });
+
+  it('无 index 移入 auto-layout 父级也走保护插入', async () => {
+    const { host, parent } = verticalParent();
+    const child = makeRect('1:2', '子');
+    host.registry.set(child.id, child);
+    Object.defineProperty(parent, 'appendChild', {
+      value: () => {
+        throw new Error(
+          "get_layoutGrow: Cannot read properties of undefined (reading 'jsGet')",
+        );
+      },
+      configurable: true,
+    });
+
+    const r = await reparentNodes(host, NO_CAPABILITIES, {
+      ids: [child.id],
+      parentId: parent.id,
+    });
+
+    expect(r.moved).toHaveLength(1);
+    expect(child.parent?.id).toBe(parent.id);
   });
 
   it('压不回时点名(不许「回显成功实则被改」)', async () => {

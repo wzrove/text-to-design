@@ -15,6 +15,7 @@ import {
 import {
   describeValue,
   loadFont,
+  FONT_LOAD_TIMEOUT_MS,
   MIN_RESIZE_SIZE,
   resizeContainer,
 } from '../utils';
@@ -398,6 +399,18 @@ function warnTinyFixedText(ctx: WriteCtx): void {
   );
 }
 
+function fontLoadFailure(
+  family: string,
+  style: string,
+  status: 'failed' | 'timeout',
+): string {
+  const reason =
+    status === 'timeout'
+      ? `加载超过 ${FONT_LOAD_TIMEOUT_MS / 1000} 秒仍未返回`
+      : '加载失败(不在本平台可用字体清单里)';
+  return `字体 ${family} / ${style} ${reason}`;
+}
+
 export const textWriter: PropWriter = {
   id: 'text',
   keys: [
@@ -464,12 +477,17 @@ export const textWriter: PropWriter = {
       if (specFont != null && node.fontName !== MIXED) {
         // 加载失败就不写:把不可加载的字体名写进节点,MG 会在下一句样式写入时抛
         // unloaded font(实测),报错点离真正原因很远。改为在结果里点名。
-        if (await loadFont(ctx.host, specFont.family, specFont.style)) {
+        const status = await loadFont(
+          ctx.host,
+          specFont.family,
+          specFont.style,
+        );
+        if (status === 'loaded') {
           node.fontName = specFont;
           fontReady = true;
         } else {
           ctx.outcome.warnings.push(
-            `字体 ${specFont.family} / ${specFont.style} 加载失败(不在本平台可用字体清单里),已跳过写入;请用 jsd_list_fonts 的 fonts[] 成对值(family + style 全名)。`,
+            `${fontLoadFailure(specFont.family, specFont.style, status)}，已跳过写入;请用 jsd_list_fonts 的 fonts[] 成对值(family + style 全名)。`,
           );
         }
         // 判定不在这里:写入瞬间回读是原样回显,见 textStabilizeWriter.settle
@@ -480,7 +498,18 @@ export const textWriter: PropWriter = {
         // 由下面的 try/catch 点名。
         const current = node.fontName as FontName | undefined;
         if (current?.family != null) {
-          fontReady = await loadFont(ctx.host, current.family, current.style);
+          const status = await loadFont(
+            ctx.host,
+            current.family,
+            current.style,
+          );
+          if (status === 'loaded') {
+            fontReady = true;
+          } else {
+            ctx.outcome.warnings.push(
+              `${fontLoadFailure(current.family, current.style, status)};文本样式可能无法写入。`,
+            );
+          }
         }
       }
       try {
@@ -512,12 +541,14 @@ export const textWriter: PropWriter = {
     let ready = true;
     if (patch?.family != null && node.fontName !== MIXED) {
       // 调用方指定了字体:先加载,成功才写
-      ready = await loadFont(ctx.host, patch.family, patch.style ?? '');
-      if (ready) {
+      const status = await loadFont(ctx.host, patch.family, patch.style ?? '');
+      if (status === 'loaded') {
+        ready = true;
         node.fontName = { family: patch.family, style: patch.style ?? '' };
       } else {
+        ready = false;
         ctx.outcome.warnings.push(
-          `字体 ${patch.family} / ${patch.style ?? ''} 加载失败(不在本平台可用字体清单里),已跳过写入;请用 jsd_list_fonts 的 fonts[] 成对值。`,
+          `${fontLoadFailure(patch.family, patch.style ?? '', status)}，已跳过写入;请用 jsd_list_fonts 的 fonts[] 成对值。`,
         );
       }
     }
@@ -538,10 +569,17 @@ export const textWriter: PropWriter = {
           '未指定 fontName 且读不到该文本当前字体(该平台对没设过样式的文本节点读不到字体),本次已跳过需要字体的样式写入;要改字号/行高等请同时传 fontName(取 jsd_list_fonts 的 fonts[] 成对值)。',
         );
       } else {
-        ready = await loadFont(ctx.host, current.family, current.style);
-        if (!ready) {
+        const status = await loadFont(
+          ctx.host,
+          current.family,
+          current.style,
+        );
+        if (status === 'loaded') {
+          ready = true;
+        } else {
+          ready = false;
           ctx.outcome.warnings.push(
-            `该文本当前字体 ${current.family} / ${current.style} 加载失败,已跳过需要字体的样式写入;请改传清单内的 fontName。`,
+            `该文本当前${fontLoadFailure(current.family, current.style, status)}，已跳过需要字体的样式写入;请改传清单内的 fontName。`,
           );
         }
       }

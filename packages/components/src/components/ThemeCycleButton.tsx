@@ -7,14 +7,14 @@ export function ThemeCycleButton(props: {
   mode: ThemeMode;
   icons: Record<ThemeMode, JSX.Element>;
   label: string;
-  onCycle: () => void;
+  onCycle: (event: MouseEvent) => void;
   class?: string;
 }) {
   return (
     <Button
       class={props.class}
       aria-label={props.label}
-      onClick={() => props.onCycle()}
+      onClick={(event) => props.onCycle(event)}
     >
       {props.icons[props.mode]}
     </Button>

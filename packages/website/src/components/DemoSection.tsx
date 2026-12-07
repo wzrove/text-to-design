@@ -242,6 +242,7 @@ export default function DemoSection() {
 
     setTyped(0);
     setPhase('typing');
+    canvas?.classList.remove('is-drawn');
     ensureTimeline()?.reset();
 
     await sleep(360);
@@ -262,6 +263,7 @@ export default function DemoSection() {
     if (!alive()) return;
 
     setPhase('draw');
+    canvas?.classList.add('is-drawn');
     const timeline = ensureTimeline();
     if (!alive()) return;
     if (timeline) {
@@ -293,6 +295,7 @@ export default function DemoSection() {
     if (prefersReducedMotion()) {
       setTyped(demoText().prompt.length);
       setPhase('draw');
+      canvas?.classList.add('is-drawn');
       ensureTimeline()?.finish();
     } else if (studio) {
       stopFirst = onFirstVisible(studio, () => void play(runId));

@@ -6,8 +6,6 @@ import { useBridge } from '../bridge/useBridge';
 import { t } from '../i18n/useLocale';
 import { copyWithToast } from '../utils/clipboard';
 
-const DAEMON_CMD = 'npx -y text-to-design-mcp@latest daemon';
-
 type Variant = 'connected' | 'superseded' | 'disconnected';
 
 const CARD: Record<Variant, string> = {
@@ -64,6 +62,7 @@ export default function ConnectionHint() {
         ref={(el) => {
           cardEl = el;
         }}
+        data-tour="connection-guide"
         class={[
           `rounded-lg border text-xs ${CARD[variant()]}`,
           { hidden: variant() === 'connected' },
@@ -86,7 +85,9 @@ export default function ConnectionHint() {
             </a>
           </div>
 
-          <div class="mt-2 flex flex-wrap items-center gap-1.5">
+          <p class="mt-1 text-warning-content/70">{t('conn.firstRun')}</p>
+
+          <div class="mt-2">
             <Button
               variant="outline"
               size="xs"
@@ -94,25 +95,10 @@ export default function ConnectionHint() {
             >
               {t('conn.copyAi')}
             </Button>
-            <span class="text-warning-content/80">{t('conn.copyAi.hint')}</span>
+            <p class="mt-1 leading-relaxed text-warning-content/70">
+              {t('conn.copyAi.hint')}
+            </p>
           </div>
-
-          <div class="mt-1.5 flex flex-wrap items-center gap-1.5">
-            <Button
-              variant="outline"
-              size="xs"
-              onClick={() => void copyWithToast(DAEMON_CMD)}
-            >
-              {t('conn.copyDaemon')}
-            </Button>
-            <code
-              class="min-w-0 truncate rounded bg-base-100/60 px-1 py-0.5 font-mono text-[10px] text-warning-content/80"
-              title={DAEMON_CMD}
-            >
-              {DAEMON_CMD}
-            </code>
-          </div>
-          <p class="mt-1 text-warning-content/70">{t('conn.daemon.note')}</p>
         </div>
       </div>
     </div>

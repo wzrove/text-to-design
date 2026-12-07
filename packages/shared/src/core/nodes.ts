@@ -1063,6 +1063,8 @@ export async function reparentNodes(
       const target = clampIndex(parent, params.index);
       insertChildAt(parent, target, n);
       inserted.push({ node: n, index: parentIndex(parent, n), target });
+    } else if (isAutoLayout) {
+      insertChildAt(parent, parent.children?.length ?? 0, n);
     } else {
       parent.appendChild(n);
     }

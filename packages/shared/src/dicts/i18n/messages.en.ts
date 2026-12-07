@@ -110,18 +110,16 @@ export const MESSAGES_EN = {
     'Another plugin panel has taken over this channel (only one panel is served at a time), so auto-reconnect has stopped. Click "Reclaim" next to the status badge to switch back to this panel.',
   'conn.disconnected.title': 'Not connected to the background service',
   'conn.disconnected.tutorial': 'Install guide',
-  'conn.copyAi': '① Copy prompt for AI',
-  'conn.copyDaemon': '② Copy start command',
+  'conn.firstRun': 'First time here? Copy this prompt to AI to check your environment and connect',
+  'conn.copyAi': 'Copy prompt for AI',
   'conn.copyAi.hint':
-    'Send it to your AI so it calls jsd_ping to wake the service',
-  'conn.daemon.note':
-    'Running it in a local terminal keeps the service alive until the next reboot; running it again is safe (an existing instance is skipped).',
+    'Checks Node.js/npm, registers MCP, starts the background service, and verifies with jsd_ping',
   'conn.announce.connected': 'Connected to the background service',
   'conn.announce.connecting': 'Connecting to the background service',
   'conn.announce.superseded': 'Another plugin panel took over the channel',
   'conn.announce.disconnected': 'Not connected to the background service',
   'conn.wakeCmd':
-    'Please connect me to the text-to-design background service:\n\n1. If the MCP server is not registered yet: register a stdio MCP server the native way for your tool,\n   with the command `npx -y text-to-design-mcp@latest` (no manual install; npx fetches and runs it).\n\n2. Then call jsd_ping — that wakes the background daemon (starting it if needed).\n   If it reports "plugin not connected", tell me to run the text-to-design plugin inside my design app.',
+    'Please complete my first text-to-design install and connection:\n\n1. Run node --version and npm --version separately and confirm both work. Node.js must be >= 20 and npm ships with Node.js. If missing or outdated, guide me through installing or upgrading Node.js LTS for my operating system.\n\n2. Once ready, start the background service with `npx -y text-to-design-mcp@latest daemon`. An existing instance is skipped safely. If this command stays in the foreground, ask me to run it in a local terminal instead of waiting for it to exit.\n\n3. **MCP registration is required**: inspect the current MCP configuration first. If text-to-design is absent, register a stdio MCP server the native way for your tool with `npx -y text-to-design-mcp@latest`; if already present, verify the command matches. After any configuration change, ask me to restart the AI session and send this prompt again before continuing.\n\n4. Call jsd_ping to verify the connection. If it reports "plugin not connected", tell me to run the text-to-design plugin in my design app. Once connected, no further action is needed.',
 
   'panel.expand': 'Expand',
   'panel.collapse': 'Collapse',
@@ -804,6 +802,9 @@ export const MESSAGES_EN = {
   'tour.step.status.title': 'Connection status',
   'tour.step.status.body':
     'Green means connected to the local MCP server. When offline, a retry button appears right next to it.',
+  'tour.step.connection.title': 'First connection: check the runtime',
+  'tour.step.connection.body':
+    'Copy the prompt to AI. It checks Node.js and npm, registers MCP, starts the background service, and completes the connection.',
   'tour.step.modeDesign.title': 'Design mode',
   'tour.step.modeDesign.body':
     'Allows AI to create and edit canvas layers directly—ideal for building screens, layouts, and styles.',

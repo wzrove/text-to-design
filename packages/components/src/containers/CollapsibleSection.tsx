@@ -135,7 +135,7 @@ function CardCollapsible(props: CollapsibleSectionProps) {
     <section
       class={
         props.variant === 'plain'
-          ? `flex flex-col overflow-hidden ${props.class ?? ''}`
+          ? `flex flex-col ${props.class ?? ''}`
           : `flex flex-col overflow-hidden rounded-lg border border-base-300 bg-base-100 shadow-sm ${
               props.class ?? ''
             }`
@@ -191,7 +191,7 @@ function SheetCollapsible(props: CollapsibleSectionProps) {
   return (
     <Presence
       when={props.open}
-      preset="slideUp"
+      preset="sheet"
       onExitComplete={props.onExitComplete}
     >
       {(sheetRef) => (

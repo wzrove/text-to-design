@@ -1,4 +1,4 @@
-import { createEffect, createSignal, onSettled } from 'solid-js';
+import { createEffect, createStore, onSettled } from 'solid-js';
 import {
   CAMERA_LOCK_DEFAULT,
   type CameraLockSetMessage,
@@ -57,10 +57,27 @@ function readCodeRoles(): CodeRole[] {
 /** 面板级偏好（Copy 模式、代码角色、相机锁）持久化与宿主同步 */
 export function usePanelPrefs() {
   const { setCanvasReadOnly } = useBridge();
-  const [copyMode, setCopyMode] =
-    createSignal<CopyRequest['mode']>(readCopyMode());
-  const [codeRoles, setCodeRoles] = createSignal<CodeRole[]>(readCodeRoles());
-  const [cameraLocked, setCameraLocked] = createSignal(readCameraLock());
+  const [state, setState] = createStore({
+    copyMode: readCopyMode(),
+    codeRoles: readCodeRoles(),
+    cameraLocked: readCameraLock(),
+  });
+  const copyMode = () => state.copyMode;
+  const codeRoles = () => state.codeRoles;
+  const cameraLocked = () => state.cameraLocked;
+
+  const setCopyMode = (mode: CopyRequest['mode']): void =>
+    setState((draft) => {
+      draft.copyMode = mode;
+    });
+  const setCodeRoles = (roles: CodeRole[]): void =>
+    setState((draft) => {
+      draft.codeRoles = roles;
+    });
+  const setCameraLocked = (locked: boolean): void =>
+    setState((draft) => {
+      draft.cameraLocked = locked;
+    });
 
   createEffect(
     () => copyMode(),
@@ -107,7 +124,8 @@ export function usePanelPrefs() {
   };
 
   const toggleCodeRole = (role: CodeRole, checked: boolean): void => {
-    setCodeRoles((current) =>
+    const current = codeRoles();
+    setCodeRoles(
       checked
         ? current.includes(role)
           ? current

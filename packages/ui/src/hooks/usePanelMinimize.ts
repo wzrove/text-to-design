@@ -1,4 +1,4 @@
-import { createEffect, createSignal, onSettled } from 'solid-js';
+import { createEffect, createStore, onSettled } from 'solid-js';
 import { prefersReducedMotion } from 'text-to-design-components';
 import {
   PANEL_MINIMIZED_SIZE,
@@ -14,12 +14,26 @@ export type PanelPhase = 'idle' | 'fading' | 'resizing';
 export function usePanelMinimize() {
   const { canResize, chromeHeight, envMinimized, envTransitioning } =
     useBridge();
-  const [minimized, setMinimized] = createSignal(
-    document.documentElement.dataset.panelMinimized !== undefined
-      ? document.documentElement.dataset.panelMinimized === 'true'
-      : window.innerWidth <= PANEL_MINIMIZED_SIZE + PANEL_RESIZE_STEP,
-  );
-  const [panelPhase, setPanelPhase] = createSignal<PanelPhase>('idle');
+  const [state, setState] = createStore<{
+    minimized: boolean;
+    panelPhase: PanelPhase;
+  }>({
+    minimized:
+      document.documentElement.dataset.panelMinimized !== undefined
+        ? document.documentElement.dataset.panelMinimized === 'true'
+        : window.innerWidth <= PANEL_MINIMIZED_SIZE + PANEL_RESIZE_STEP,
+    panelPhase: 'idle',
+  });
+  const minimized = () => state.minimized;
+  const panelPhase = () => state.panelPhase;
+  const setMinimized = (value: boolean): void =>
+    setState((draft) => {
+      draft.minimized = value;
+    });
+  const setPanelPhase = (value: PanelPhase): void =>
+    setState((draft) => {
+      draft.panelPhase = value;
+    });
 
   let pendingMode: boolean | undefined;
   let sawHostTransition = false;

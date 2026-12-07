@@ -10,6 +10,8 @@ export * from './theme';
 export * from './toggle';
 export { default as ContactBar } from './brand/ContactBar';
 export type { ContactBarLabels, ContactBarProps } from './brand/ContactBar';
+export { default as ContactFooter } from './brand/ContactFooter';
+export type { ContactFooterProps } from './brand/ContactFooter';
 export { default as ContactQrPopover } from './components/ContactQrPopover';
 export type { ContactQrPopoverProps } from './components/ContactQrPopover';
 export { default as PetLogo } from './components/PetLogo';

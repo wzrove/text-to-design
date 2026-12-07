@@ -1,4 +1,5 @@
 import { type Accessor, createEffect, createSignal, onCleanup } from 'solid-js';
+import { prefersReducedMotion } from './motion/reducedMotion';
 
 /**
  * 主题偏好三态。两端共用同一套读写与落点(`<html data-theme>`),但**主题名与
@@ -21,6 +22,24 @@ const NEXT: Record<ThemeMode, ThemeMode> = {
   dark: 'system',
 };
 
+export interface ThemeTransitionOrigin {
+  x: number;
+  y: number;
+}
+
+export interface ApplyThemeOptions {
+  animate?: boolean;
+  origin?: ThemeTransitionOrigin;
+}
+
+interface ViewTransitionHandle {
+  ready: Promise<void>;
+}
+
+type ViewTransitionDocument = Document & {
+  startViewTransition?: (update: () => void) => ViewTransitionHandle;
+};
+
 const systemQuery = () => window.matchMedia('(prefers-color-scheme: dark)');
 
 export const nextThemeMode = (mode: ThemeMode): ThemeMode => NEXT[mode];
@@ -39,15 +58,61 @@ export function resolveTheme(mode: ThemeMode): ResolvedTheme {
 }
 
 /** 把当前模式写到根节点;返回落到的那一档,调用方可据此再算别的 */
+let themeTransitionTimer: ReturnType<typeof setTimeout> | undefined;
+
 export function applyTheme(
   mode: ThemeMode,
   config: ThemeConfig,
+  options: ApplyThemeOptions = {},
 ): ResolvedTheme {
   const resolved = resolveTheme(mode);
-  document.documentElement.setAttribute(
-    'data-theme',
-    config.names?.[resolved] ?? resolved,
-  );
+  const root = document.documentElement;
+  const name = config.names?.[resolved] ?? resolved;
+  const changed = root.getAttribute('data-theme') !== name;
+  const update = () => root.setAttribute('data-theme', name);
+  const transition =
+    options.animate === true && changed && !prefersReducedMotion();
+  if (!transition) {
+    update();
+    return resolved;
+  }
+
+  const start = (document as ViewTransitionDocument).startViewTransition;
+  if (typeof start === 'function') {
+    const x = options.origin?.x ?? window.innerWidth / 2;
+    const y = options.origin?.y ?? window.innerHeight / 2;
+    const radius = Math.hypot(
+      Math.max(x, window.innerWidth - x),
+      Math.max(y, window.innerHeight - y),
+    );
+    try {
+      const view = start.call(document, update);
+      void view.ready
+        .then(() => {
+          root.animate(
+            [
+              { clipPath: `circle(0px at ${x}px ${y}px)` },
+              { clipPath: `circle(${radius}px at ${x}px ${y}px)` },
+            ],
+            {
+              duration: 360,
+              easing: 'cubic-bezier(0.22, 1, 0.36, 1)',
+              pseudoElement: '::view-transition-new(root)',
+            },
+          );
+        })
+        .catch(() => {});
+      return resolved;
+    } catch {}
+  }
+
+  if (themeTransitionTimer !== undefined) clearTimeout(themeTransitionTimer);
+  root.classList.add('theme-transition');
+  update();
+  themeTransitionTimer = setTimeout(() => {
+    root.classList.remove('theme-transition');
+    themeTransitionTimer = undefined;
+  }, 180);
   return resolved;
 }
 
@@ -79,20 +144,24 @@ export function createTheme(config: ThemeConfig) {
     resolveTheme(initial),
   );
 
+  let first = true;
+  let pendingOrigin: ThemeTransitionOrigin | undefined;
   createEffect(
     () => resolved(),
     (next) => {
-      document.documentElement.setAttribute(
-        'data-theme',
-        config.names?.[next] ?? next,
-      );
+      applyTheme(next, config, { animate: !first, origin: pendingOrigin });
+      first = false;
+      pendingOrigin = undefined;
     },
   );
 
-  const set = (m: ThemeMode): void => {
+  const set = (m: ThemeMode, origin?: ThemeTransitionOrigin): void => {
     storeThemeMode(config, m);
     setMode(m);
-    setResolved(resolveTheme(m));
+    pendingOrigin = origin;
+    const next = resolveTheme(m);
+    if (next === resolved()) pendingOrigin = undefined;
+    setResolved(next);
   };
 
   // 只在「跟随系统」时响应系统切换,手动选过就不再被覆盖
@@ -107,6 +176,10 @@ export function createTheme(config: ThemeConfig) {
     mode: mode as Accessor<ThemeMode>,
     resolved: resolved as Accessor<ResolvedTheme>,
     set,
-    cycle: (): void => set(NEXT[mode()]),
+    cycle: (event?: MouseEvent): void =>
+      set(
+        NEXT[mode()],
+        event ? { x: event.clientX, y: event.clientY } : undefined,
+      ),
   };
 }

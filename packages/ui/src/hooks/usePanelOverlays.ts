@@ -1,9 +1,4 @@
-import {
-  type Accessor,
-  createEffect,
-  createMemo,
-  createSignal,
-} from 'solid-js';
+import { type Accessor, createEffect, createMemo, createStore } from 'solid-js';
 import { useEscapeKey } from 'text-to-design-components';
 import type { CodeRole, CopyRequest } from 'text-to-design-shared';
 import { useBridge } from '../bridge/useBridge';
@@ -30,10 +25,49 @@ export function usePanelOverlays(opts: PanelOverlaysOptions) {
     consentAsked,
     setConsent,
   } = useBridge();
-  const [logOpen, setLogOpen] = createSignal(false);
-  const [upgradeOpen, setUpgradeOpen] = createSignal(false);
-  const [consentOpen, setConsentOpen] = createSignal(false);
-  const [tourOpen, setTourOpen] = createSignal(false);
+  const [state, setState] = createStore({
+    logOpen: false,
+    upgradeOpen: false,
+    consentOpen: false,
+    tourOpen: false,
+    seenErrors: 0,
+    logFloorHeld: false,
+  });
+  const logOpen = () => state.logOpen;
+  const upgradeOpen = () => state.upgradeOpen;
+  const consentOpen = () => state.consentOpen;
+  const tourOpen = () => state.tourOpen;
+  const seenErrors = () => state.seenErrors;
+  const logFloorHeld = () => state.logFloorHeld;
+
+  const setLogOpen = (open: boolean): void =>
+    setState((draft) => {
+      draft.logOpen = open;
+    });
+  const setUpgradeOpen = (open: boolean): void =>
+    setState((draft) => {
+      draft.upgradeOpen = open;
+    });
+  const setConsentOpen = (open: boolean): void =>
+    setState((draft) => {
+      draft.consentOpen = open;
+    });
+  const setTourOpen = (open: boolean): void =>
+    setState((draft) => {
+      draft.tourOpen = open;
+    });
+  const setSeenErrors = (count: number): void =>
+    setState((draft) => {
+      draft.seenErrors = count;
+    });
+  const holdLogFloor = (): void =>
+    setState((draft) => {
+      draft.logFloorHeld = true;
+    });
+  const releaseLogFloor = (): void =>
+    setState((draft) => {
+      draft.logFloorHeld = false;
+    });
 
   let upgradeEl: HTMLButtonElement | undefined;
   let overflowEl: HTMLButtonElement | undefined;
@@ -140,7 +174,6 @@ export function usePanelOverlays(opts: PanelOverlaysOptions) {
   const errorTotal = createMemo(() =>
     log().reduce((n, e) => (e.level === 'error' ? n + (e.count ?? 1) : n), 0),
   );
-  const [seenErrors, setSeenErrors] = createSignal(0);
   createEffect(
     () => log().length,
     (len) => {
@@ -166,6 +199,9 @@ export function usePanelOverlays(opts: PanelOverlaysOptions) {
 
   return {
     logOpen,
+    logFloorHeld,
+    holdLogFloor,
+    releaseLogFloor,
     openLog,
     closeLog,
     unread,

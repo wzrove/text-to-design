@@ -9,15 +9,21 @@ export default function OnboardingTour(props: {
   onPreviewMode: (mode: CopyRequest['mode']) => void;
   onFinish: () => void;
 }) {
-  const { canResize } = useBridge();
+  const { canResize, status } = useBridge();
 
   const steps = createMemo<SpotlightStep[]>(() => {
     const all: (SpotlightStep & { requiresResize?: boolean })[] = [
-      {
-        selector: '[data-tour="status"]',
-        title: t('tour.step.status.title'),
-        body: t('tour.step.status.body'),
-      },
+      status() === 'disconnected'
+        ? {
+            selector: '[data-tour="connection-guide"]',
+            title: t('tour.step.connection.title'),
+            body: t('tour.step.connection.body'),
+          }
+        : {
+            selector: '[data-tour="status"]',
+            title: t('tour.step.status.title'),
+            body: t('tour.step.status.body'),
+          },
       {
         selector: '[data-tour="mode-design"]',
         title: t('tour.step.modeDesign.title'),

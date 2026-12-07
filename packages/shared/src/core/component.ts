@@ -100,6 +100,8 @@ export async function createInstances(
     // 不能靠改调用方式绕过 —— 故逐组件收集失败并以富出口点名,别让整批只回一句引擎原文。
     try {
       const inst = c.createInstance();
+      if (inst == null)
+        throw new Error('createInstance() 返回了 null / undefined');
       page.appendChild(inst);
       inst.x = center.x - inst.width / 2;
       inst.y = center.y - inst.height / 2;

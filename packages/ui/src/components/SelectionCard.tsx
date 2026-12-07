@@ -124,7 +124,7 @@ export default function SelectionCard(props: {
         }
         header={
           <div class="flex items-center justify-between gap-2 border-b border-base-200 px-2.5 py-1.5">
-            <div class="flex min-w-0 items-center gap-2">
+            <div class="flex h-5 min-w-0 items-center gap-2">
               <h2 class="text-xs font-bold text-base-content/70">
                 {nodes().length > 0
                   ? t('selection.selected', { count: nodes().length })

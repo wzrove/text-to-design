@@ -82,6 +82,21 @@
   --noise: 0;
 }
 
+::view-transition-old(root),
+::view-transition-new(root) {
+  animation: none;
+  mix-blend-mode: normal;
+}
+
+html.theme-transition,
+html.theme-transition *,
+html.theme-transition *::before,
+html.theme-transition *::after {
+  transition-property: background-color, border-color, color, fill, stroke, box-shadow, text-shadow;
+  transition-duration: 180ms;
+  transition-timing-function: var(--ease-soft, cubic-bezier(0.22, 1, 0.36, 1));
+}
+
 /* 故意写在层外压过 daisyUI 同特异度规则（dec 0037）：窄面板气泡宽度与暗色抬升面 */
 .tooltip[data-tip] {
   --tt-radius: var(--radius-box);
