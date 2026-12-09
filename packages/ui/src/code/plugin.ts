@@ -563,7 +563,7 @@ export function registerPlugin(
               );
               break;
             case 'repair':
-              send(id, true, repairNodes(host));
+              send(id, true, repairNodes(host, p.ids));
               break;
             default:
               send(id, false, undefined, {

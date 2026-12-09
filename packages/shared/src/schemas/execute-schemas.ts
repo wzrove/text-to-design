@@ -30,6 +30,7 @@ import {
   layoutGridSchema,
   letterSpacingSchema,
   lineHeightSchema,
+  paddingSchema,
   paintSchema,
   vectorPathSchema,
 } from './base';
@@ -232,20 +233,16 @@ function autoLayoutFields() {
       .number()
       .optional()
       .describe('schema.executeSchemas.itemSpacing'),
-    paddingTop: z
-      .number()
+    paddingTop: paddingSchema
       .optional()
       .describe('schema.executeSchemas.paddingTop'),
-    paddingRight: z
-      .number()
+    paddingRight: paddingSchema
       .optional()
       .describe('schema.executeSchemas.paddingRight'),
-    paddingBottom: z
-      .number()
+    paddingBottom: paddingSchema
       .optional()
       .describe('schema.executeSchemas.paddingBottom'),
-    paddingLeft: z
-      .number()
+    paddingLeft: paddingSchema
       .optional()
       .describe('schema.executeSchemas.paddingLeft'),
     primaryAxisSizingMode: z

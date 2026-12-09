@@ -625,19 +625,20 @@ export function serializeNode(
       return out;
     });
   }
-  if (
-    'layoutGrow' in node &&
-    node.layoutGrow != null &&
-    node.layoutGrow !== 0
-  ) {
-    base.layoutGrow = node.layoutGrow;
+  // 即时设计脏节点的 get_layoutGrow / get_layoutAlign 读即抛
+  // (`Cannot read properties of undefined (reading 'jsGet')`,线上 2026-12-07/08)。
+  // 这两个字段是可选摘要,读不到就省略,不能让整条序列化(进而回滚/响应)失败。
+  const layoutGrow = readOptional(() =>
+    'layoutGrow' in node ? node.layoutGrow : undefined,
+  );
+  if (layoutGrow != null && layoutGrow !== 0) {
+    base.layoutGrow = layoutGrow;
   }
-  if (
-    'layoutAlign' in node &&
-    node.layoutAlign != null &&
-    node.layoutAlign !== 'INHERIT'
-  ) {
-    base.layoutAlign = node.layoutAlign;
+  const layoutAlign = readOptional(() =>
+    'layoutAlign' in node ? node.layoutAlign : undefined,
+  );
+  if (layoutAlign != null && layoutAlign !== 'INHERIT') {
+    base.layoutAlign = layoutAlign;
   }
   if ('children' in node) {
     const kids = node.children ?? [];

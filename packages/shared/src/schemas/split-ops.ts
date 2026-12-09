@@ -1,6 +1,7 @@
 import { z } from 'zod';
 
 import { STYLE_KINDS } from '../dicts/style-kind';
+import { paddingSchema } from './base';
 import { childNodeSchema } from './execute-schemas';
 import { componentPropertyInputSchema } from './platform';
 import {
@@ -100,16 +101,16 @@ export const groupNodesSchema = z
       .describe(
         '自动布局项间距(px);primaryAxisAlignItems=SPACE_BETWEEN 时该项被忽略(子项均匀分布)',
       ),
-    paddingTop: z.number().optional().describe('schema.splitOps.paddingTop'),
-    paddingRight: z
-      .number()
+    paddingTop: paddingSchema.optional().describe('schema.splitOps.paddingTop'),
+    paddingRight: paddingSchema
       .optional()
       .describe('schema.splitOps.paddingRight'),
-    paddingBottom: z
-      .number()
+    paddingBottom: paddingSchema
       .optional()
       .describe('schema.splitOps.paddingBottom'),
-    paddingLeft: z.number().optional().describe('schema.splitOps.paddingLeft'),
+    paddingLeft: paddingSchema
+      .optional()
+      .describe('schema.splitOps.paddingLeft'),
     primaryAxisSizingMode: z
       .enum(['FIXED', 'AUTO'])
       .optional()

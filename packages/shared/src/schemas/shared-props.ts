@@ -26,6 +26,7 @@ import {
   layoutGridSchema,
   letterSpacingSchema,
   lineHeightSchema,
+  paddingSchema,
   paintSchema,
 } from './base';
 
@@ -196,16 +197,18 @@ export const autoLayoutPropsSchema = z.object({
     .describe(
       '自动布局项间距(px);primaryAxisAlignItems=SPACE_BETWEEN 时该项被忽略(子项均匀分布)',
     ),
-  paddingTop: z.number().optional().describe('schema.sharedProps.paddingTop'),
-  paddingRight: z
-    .number()
+  paddingTop: paddingSchema
+    .optional()
+    .describe('schema.sharedProps.paddingTop'),
+  paddingRight: paddingSchema
     .optional()
     .describe('schema.sharedProps.paddingRight'),
-  paddingBottom: z
-    .number()
+  paddingBottom: paddingSchema
     .optional()
     .describe('schema.sharedProps.paddingBottom'),
-  paddingLeft: z.number().optional().describe('schema.sharedProps.paddingLeft'),
+  paddingLeft: paddingSchema
+    .optional()
+    .describe('schema.sharedProps.paddingLeft'),
   primaryAxisSizingMode: z
     .enum(SIZING_MODE_VALUES)
     .optional()
