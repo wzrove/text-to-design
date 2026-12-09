@@ -145,6 +145,10 @@ export const CREATE_MISPLACED_ID_FIELDS: ReadonlyMap<string, string> = new Map([
     'stroke',
     '描边字段名是复数 strokes(数组),如 strokes: [{ type: "SOLID", color: "#000000" }]',
   ],
+  [
+    'parentId',
+    '创建入参不认 parentId:先建节点(根级坐标用 placement),再用 jsd_reparent_nodes({ids:[新 id],parentId}) 移入容器;容器与内容要一起搭时改用容器节点的 children',
+  ],
 ]);
 
 type CreateNodeDef = Pick<

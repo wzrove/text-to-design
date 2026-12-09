@@ -124,6 +124,9 @@ function timeoutCauseOf(method: string): string | null {
     case 'jsd_export':
       // i18n-exempt: 同上,随错误包上行
       return '单次导出节点过多、尺寸过大或 scale 过高导致渲染超过 25s 转发上限;请拆成单节点导出或调小 scale';
+    case 'execute':
+      // i18n-exempt: 同上,随错误包上行
+      return '单次 execute 建整棵子树:子节点越多越慢;TEXT 的字体加载串行(失败/永不 settle 时每个最多等 5s)与深层 children 叠加会顶穿 25s。请按语义块拆成多次 create 或 jsd_batch 步骤,不要重发同一份大 children';
     default:
       return null;
   }

@@ -20,7 +20,11 @@ import {
 import type { RuntimeContext } from './runtime';
 import { serializeNode } from './serialize';
 import { updateSelection } from './update';
-import { describeValue, resizeContainer } from './utils';
+import {
+  describeValue,
+  isEngineDamagedNodeError,
+  resizeContainer,
+} from './utils';
 import {
   normalizeVariantGroupProperties,
   resolveVariantWriteKey,
@@ -115,13 +119,20 @@ export async function createInstances(
   }
   if (created.length === 0 && failures.length > 0) {
     const inSet = components.some((c) => c.parent?.type === 'COMPONENT_SET');
+    const damaged = failures.some((f) => isEngineDamagedNodeError(f.message));
     // i18n-exempt: 随结果上行给模型,不走面板文案
     throw new Error(
       [
         `全部组件都无法生成实例:${failures.map((f) => `${f.id}(${f.message})`).join(', ')}。`,
         inSet
           ? '本次涉及的组件**在组件集里**:本引擎对变体集成员调用 createInstance 会抛 node with id undefined does not exist(真机实测,与组件内容无关)。可执行出口:① 变体实例请在画布上手工拖出 / 复制;② 用 jsd_clone_node 复制画布上**已存在的实例**(克隆实例是合法路径);③ 需要脚本可铺的实例,先让主件独立于组件集。'
-          : '本引擎的 createInstance 未成功。可执行出口:jsd_clone_node 复制一个画布上已存在的实例,或在该平台客户端手工拖出实例。',
+          : '',
+        damaged
+          ? '本次涉及的组件引擎内部记录已损坏:解析/序列化正常,但 createInstance 在引擎内部读空指针。重试同一 id 或 jsd_clone_node 克隆该节点只会复现同一错误,jsd_repair_nodes 也清不掉(它能序列化)。可执行出口:①在画布上手工拖出/复制该组件已存在的可用实例;②用 jsd_create_component 重建主件后对新主件 jsd_create_instance;③手工复制后 detach。'
+          : '',
+        !inSet && !damaged
+          ? '本引擎的 createInstance 未成功。可执行出口:jsd_clone_node 复制一个画布上已存在的实例,或在该平台客户端手工拖出实例。'
+          : '',
       ].join(''),
     );
   }
@@ -132,7 +143,16 @@ export async function createInstances(
       ? {
           warnings: [
             // i18n-exempt: 随结果上行给模型,不走面板文案
-            `部分组件没能生成实例:${failures.map((f) => `${f.id}(${f.message})`).join(', ')}`,
+            `部分组件没能生成实例:${failures
+              .map(
+                (f) =>
+                  `${f.id}(${f.message}${
+                    isEngineDamagedNodeError(f.message)
+                      ? ';引擎内部空指针,该节点已损坏,重试/克隆同一节点无效'
+                      : ''
+                  })`,
+              )
+              .join(', ')}`,
           ],
         }
       : {}),

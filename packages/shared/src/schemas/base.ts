@@ -131,6 +131,15 @@ export const blendModeSchema = z
   );
 export type BlendMode = z.infer<typeof blendModeSchema>;
 
+/**
+ * 内边距(px) >= 0。
+ *
+ * 引擎在 set_padding* 对负值直接抛断言(线上 2026-12-09:
+ * `in set_paddingRight: Expected "paddingRight" to have value >= 0`),
+ * 创建/分组/set_layout 三条路径都在引擎写入前用它收口。
+ */
+export const paddingSchema = z.number().min(0, '内边距不能为负(引擎要求 >= 0)');
+
 // Paint: 填充/描边的统一表示 (对齐 runtime Paint union)
 export const paintSchema = z.discriminatedUnion('type', [
   z

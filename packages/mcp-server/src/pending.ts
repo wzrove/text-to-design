@@ -27,6 +27,11 @@ type Pending = {
   abort?: { signal: AbortSignal; listener: () => void };
   /** 命中的错误码降为 warn,不记 error 级上报(用于兼容旧插件的可选能力) */
   silentErrorCodes?: readonly ErrorCode[];
+  /**
+   * node_op 的子操作名(reparent/remove/clone/...)。聚合方法名本身不区分根因,
+   * 失败行带上它 + 引擎 message 才能在 error_reports 里分组定位。
+   */
+  op?: string;
 };
 
 /** 默认超时与 UI 转发侧同源登记在 shared(不变式:UI 侧更短,先由 UI 回超时) */
@@ -83,6 +88,12 @@ export class PendingManager {
     ) as PluginRequest;
     return new Promise((resolve, reject) => {
       const startedAt = Date.now();
+      const op =
+        params != null &&
+        typeof params === 'object' &&
+        typeof (params as { op?: unknown }).op === 'string'
+          ? (params as { op: string }).op
+          : undefined;
       const entry: Pending = {
         id,
         method,
@@ -94,12 +105,20 @@ export class PendingManager {
         buffers: [],
         startedAt,
         silentErrorCodes: opts.silentErrorCodes,
+        ...(op != null ? { op } : {}),
       };
       entry.timer = setTimeout(() => {
         this.pending.delete(id);
         this.detachAbort(entry);
         warn(`请求超时: ${id} ${method} 耗时=${Date.now() - startedAt}ms`);
-        reject(new BridgeError('plugin_timeout', `请求超时: ${method}`));
+        reject(
+          new BridgeError(
+            'plugin_timeout',
+            method === 'execute'
+              ? '请求超时: execute(建树过大或字体加载阻塞;请按语义块拆分 children,分批重试,不要原样重发同一份大 payload)'
+              : `请求超时: ${method}`,
+          ),
+        );
       }, timeout);
       if (signal) {
         if (signal.aborted) {
@@ -207,7 +226,17 @@ export class PendingManager {
     this.pending.delete(msg.id);
     clearTimeout(pending.timer);
     this.detachAbort(pending);
-    const doneLine = `响应: ${pending.id} ${pending.method} ok=${msg.ok} 耗时=${Date.now() - pending.startedAt}ms${msg.ok ? '' : ` error=${msg.error?.code ?? ''}`}`;
+    const subjectLabel =
+      pending.method === 'node_op' && pending.op != null
+        ? `node_op(${pending.op})`
+        : pending.method;
+    // 失败响应带引擎 message 摘要:只记 code 时,node_op 下的 reparent/remove/clone
+    // 等不同根因会被 errorGroupKey 折成同一指纹,上报里无法定位。
+    const detail =
+      msg.ok || msg.error?.message == null
+        ? ''
+        : ` detail=${String(msg.error.message).replace(/\s+/g, ' ').slice(0, 160)}`;
+    const doneLine = `响应: ${pending.id} ${subjectLabel} ok=${msg.ok} 耗时=${Date.now() - pending.startedAt}ms${msg.ok ? '' : ` error=${msg.error?.code ?? ''}${detail}`}`;
     // 失败响应升为 error 级:文件日志与 UI 推送面板同步显红;调用方显式静默的兼容码降为 warn
     const errCode = msg.error?.code ?? 'plugin_error';
     if (msg.ok) log(doneLine);

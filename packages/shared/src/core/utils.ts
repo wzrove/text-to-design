@@ -15,6 +15,15 @@ export function describeValue(value: unknown): string {
 }
 
 /**
+ * 是否为「引擎内部记录损坏」型错误:节点能解析、能序列化,但引擎 API 内部读
+ * null/undefined(如 `in createInstance: Cannot read properties of null (reading 'type')`)。
+ * 这类错误重试同一 id 不会成功,消息必须给换路径(重建 / 手工操作),不能只说引擎原文。
+ */
+export function isEngineDamagedNodeError(message: string): boolean {
+  return /Cannot read propert(y|ies) of (null|undefined)/.test(message);
+}
+
+/**
  * 引擎 resize 校验的最小尺寸(实测 0.01,小于该值报
  * `Expected "width" to have value >= 0.01`)。
  * LINE 的「线长 + 零厚」是合法形态(画布上已有线段序列化就是 `height: 0`),
@@ -25,6 +34,25 @@ export const MIN_RESIZE_SIZE = 0.01;
 
 export const FONT_LOAD_TIMEOUT_MS = 5000;
 
+export type FontLoadStatus = 'loaded' | 'failed' | 'timeout';
+
+/**
+ * 同一字体的加载结果按宿主缓存。
+ *
+ * 一次 execute 里每个 TEXT 都会走 loadFont；字体名不存在/引擎永不 settle 时每次
+ * 都要等满 5s —— 一屏 6 个同类文本就顶穿 25s 转发上限(线上 jsd_create_frame
+ * 超时的直接成因之一)。字体本身是文档级资源:成功结果可永久复用；失败/超时在
+ * 短时间内复用，过了窗口再重试，避免一次瞬时故障把同名字体永久判死。
+ */
+const FONT_LOAD_FAILURE_TTL_MS = 30_000;
+const fontLoadCache = new WeakMap<
+  object,
+  Map<
+    string,
+    { promise: Promise<FontLoadStatus>; at: number; status?: FontLoadStatus }
+  >
+>();
+
 /**
  * 加载字体并回报 `loaded / failed / timeout`。失败或 5 秒未返回时，调用方跳过
  * 依赖字体的写入并点名；不能让一个永不 settle 的引擎 Promise 拖满整条请求。
@@ -33,7 +61,23 @@ export async function loadFont(
   host: DesignHost,
   family: string,
   style: string,
-): Promise<'loaded' | 'failed' | 'timeout'> {
+): Promise<FontLoadStatus> {
+  const key = `${family}\u0000${style}`;
+  let cache = fontLoadCache.get(host);
+  if (cache == null) {
+    cache = new Map();
+    fontLoadCache.set(host, cache);
+  }
+  const now = Date.now();
+  const hit = cache.get(key);
+  if (
+    hit != null &&
+    (hit.status === undefined ||
+      hit.status === 'loaded' ||
+      now - hit.at < FONT_LOAD_FAILURE_TTL_MS)
+  ) {
+    return hit.promise;
+  }
   const loading = (async (): Promise<'loaded' | 'failed'> => {
     try {
       await host.loadFontAsync({ family, style });
@@ -47,11 +91,19 @@ export async function loadFont(
     // 字体加载挂死时必须让出 25s 转发超时前的控制权
     timer = setTimeout(() => resolve('timeout'), FONT_LOAD_TIMEOUT_MS);
   });
-  try {
-    return await Promise.race([loading, timeout]);
-  } finally {
+  const promise = Promise.race([loading, timeout]).finally(() => {
     if (timer !== undefined) clearTimeout(timer);
-  }
+  });
+  const entry: {
+    promise: Promise<FontLoadStatus>;
+    at: number;
+    status?: FontLoadStatus;
+  } = { promise, at: now };
+  cache.set(key, entry);
+  void promise.then((status) => {
+    entry.status = status;
+  });
+  return promise;
 }
 
 /**
@@ -178,8 +230,15 @@ export function resizeContainer(
 export function ensureLayoutMode(node: object, expected: LayoutMode): boolean {
   const target = node as { layoutMode?: LayoutMode };
   if (!('layoutMode' in target)) return true;
-  if (target.layoutMode !== expected) target.layoutMode = expected;
-  return target.layoutMode === expected;
+  // 引擎 setter 本身会抛(真机 2026-12-09:in set_layoutMode: Cannot read properties
+  // of null (reading 'parentKey'/'type'))。本函数的契约是「压不住返回 false」,
+  // 不能让引擎错误冒泡成整次调用的 engine_error(dec 0007:调用方按返回值点名)。
+  try {
+    if (target.layoutMode !== expected) target.layoutMode = expected;
+    return target.layoutMode === expected;
+  } catch {
+    return false;
+  }
 }
 
 export interface CollectTargetsOptions {

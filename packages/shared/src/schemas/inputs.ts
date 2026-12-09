@@ -2,6 +2,7 @@ import { z } from 'zod';
 import { FONT_PAGE_MAX } from '../dicts/font';
 import { NODE_TYPES, OBSERVED_NODE_TYPES } from '../dicts/node-type';
 import { SEARCH_SCOPES } from '../dicts/search-scope';
+import { paddingSchema } from './base';
 import { componentPropertyInputSchema } from './platform';
 
 /** Figma 独有的只读类型,单独拼串,免得把 34 类一次糊在描述里 */
@@ -101,13 +102,14 @@ export const manageNodesSchema = z
       .describe(
         '仅 group。自动布局项间距(px);primaryAxisAlignItems=SPACE_BETWEEN 时该项被忽略(子项均匀分布)',
       ),
-    paddingTop: z.number().optional().describe('schema.inputs.paddingTop'),
-    paddingRight: z.number().optional().describe('schema.inputs.paddingRight'),
-    paddingBottom: z
-      .number()
+    paddingTop: paddingSchema.optional().describe('schema.inputs.paddingTop'),
+    paddingRight: paddingSchema
+      .optional()
+      .describe('schema.inputs.paddingRight'),
+    paddingBottom: paddingSchema
       .optional()
       .describe('schema.inputs.paddingBottom'),
-    paddingLeft: z.number().optional().describe('schema.inputs.paddingLeft'),
+    paddingLeft: paddingSchema.optional().describe('schema.inputs.paddingLeft'),
     primaryAxisSizingMode: z
       .enum(['FIXED', 'AUTO'])
       .optional()
