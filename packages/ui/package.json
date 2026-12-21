@@ -21,11 +21,11 @@
   "devDependencies": {
     "@figma/plugin-typings": "^1.143.0",
     "@jsdesigndeveloper/plugin-typings": "^1.0.12",
-    "@mastergo/plugin-typings": "^2.19.5",
+    "@mastergo/plugin-typings": "^2.19.8",
     "@tailwindcss/postcss": "^4.3.5",
     "@types/node": "catalog:",
     "concurrently": "catalog:",
-    "postcss": "^8.5.33",
+    "postcss": "^8.5.35",
     "solid-js": "catalog:",
     "tailwindcss": "^4.3.5",
     "text-to-design-components": "workspace:*",
